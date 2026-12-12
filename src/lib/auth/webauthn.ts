@@ -4,8 +4,12 @@ import { signToken, verifyToken } from "./session";
 export const WEBAUTHN_CHALLENGE_COOKIE = "fp_webauthn_challenge";
 
 export function getWebAuthnConfig() {
-  const rpID = process.env.WEBAUTHN_RP_ID || "localhost";
-  const origin = process.env.WEBAUTHN_ORIGIN || "http://localhost:3000";
+  const vercelHost =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const rpID = process.env.WEBAUTHN_RP_ID || vercelHost || "localhost";
+  const origin =
+    process.env.WEBAUTHN_ORIGIN ||
+    (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
   const rpName = "Finanzas Personales";
   return { rpID, origin, rpName };
 }

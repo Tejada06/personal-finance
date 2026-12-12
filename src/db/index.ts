@@ -24,13 +24,11 @@ export function getDb(): NeonDatabase<typeof schema> {
     );
   }
 
-  const pool = globalForDb.pool ?? new Pool({ connectionString });
+  const pool = globalForDb.pool ?? new Pool({ connectionString, max: 10 });
   const db = drizzle(pool, { schema });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.pool = pool;
-    globalForDb.db = db;
-  }
+  globalForDb.pool = pool;
+  globalForDb.db = db;
 
   return db;
 }
