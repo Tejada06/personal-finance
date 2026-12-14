@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { Category } from "@/db/schema";
 import type { AccountWithBalance } from "@/lib/finance/queries";
+import { BiometricLockScreen } from "./biometric-lock-screen";
 import { BottomNav } from "./bottom-nav";
 import { QuickCaptureDrawer } from "./quick-capture-drawer";
 
@@ -24,6 +25,8 @@ interface AppShellProps {
   categories: Category[];
   inboxCount: number;
   todayStr: string;
+  hasPasskeys: boolean;
+  initialBiometricUnlocked: boolean;
 }
 
 const DESKTOP_NAV_ITEMS = [
@@ -40,6 +43,8 @@ export function AppShell({
   categories,
   inboxCount,
   todayStr,
+  hasPasskeys,
+  initialBiometricUnlocked,
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -138,6 +143,11 @@ export function AppShell({
         todayStr={todayStr}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
+      />
+
+      <BiometricLockScreen
+        hasPasskeys={hasPasskeys}
+        initialUnlocked={initialBiometricUnlocked}
       />
     </div>
   );

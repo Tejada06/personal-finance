@@ -4,6 +4,11 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { passkeys } from "@/db/schema";
 import {
+  BIOMETRIC_UNLOCK_COOKIE,
+  buildBiometricCookieOptions,
+  createBiometricUnlockToken,
+} from "@/lib/auth/biometric-lock";
+import {
   buildSessionCookieOptions,
   createSessionToken,
   SESSION_COOKIE_NAME,
@@ -82,11 +87,17 @@ export async function POST(request: NextRequest) {
       .where(eq(passkeys.id, pk.id));
 
     const token = await createSessionToken(secret);
+    const bio = await createBiometricUnlockToken(secret);
     const response = NextResponse.json({ ok: true });
     response.cookies.set(
       SESSION_COOKIE_NAME,
       token,
       buildSessionCookieOptions()
+    );
+    response.cookies.set(
+      BIOMETRIC_UNLOCK_COOKIE,
+      bio.token,
+      buildBiometricCookieOptions()
     );
     return response;
   } catch (err) {

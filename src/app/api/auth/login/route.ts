@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { count } from "drizzle-orm";
 import { z } from "zod";
+import { getDb } from "@/db";
+import { passkeys } from "@/db/schema";
+import { shouldAllowPasswordLogin } from "@/lib/auth/biometric-lock";
 import { verifyMasterPassword } from "@/lib/auth/password";
 import {
   buildSessionCookieOptions,
@@ -13,6 +17,18 @@ const loginSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const db = getDb();
+    const [{ total }] = await db.select({ total: count() }).from(passkeys);
+    if (!shouldAllowPasswordLogin(total)) {
+      return NextResponse.json(
+        {
+          error:
+            "El inicio de sesión con contraseña está deshabilitado porque ya existe un Passkey activo. Usa Face ID / Passkey.",
+        },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {

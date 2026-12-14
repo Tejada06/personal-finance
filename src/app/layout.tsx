@@ -17,8 +17,8 @@ export const metadata: Metadata = {
     title: "Finanzas",
   },
   icons: {
-    icon: "/icons/icon-192.svg",
-    apple: "/icons/icon-192.svg",
+    icon: "/icon-192.png",
+    apple: "/apple-touch-icon.png",
   },
 };
 

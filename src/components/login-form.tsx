@@ -1,11 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { startAuthentication } from "@simplewebauthn/browser";
-import { Fingerprint, Lock, Wallet } from "lucide-react";
+import { Fingerprint, Lock } from "lucide-react";
 
-export function LoginForm() {
+interface LoginFormProps {
+  passkeyOnly?: boolean;
+}
+
+export function LoginForm({ passkeyOnly = false }: LoginFormProps) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -83,14 +88,21 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-sm rounded-3xl bg-surface-1 p-6 ring-1 ring-border-subtle shadow-2xl">
       <div className="mb-6 flex flex-col items-center text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-primary/15 text-accent-primary ring-1 ring-accent-primary/30">
-          <Wallet className="h-6 w-6" />
-        </div>
+        <Image
+          src="/logo-mark.svg"
+          alt="Finanzas Personales"
+          width={56}
+          height={56}
+          priority
+          className="mb-3 h-14 w-14 rounded-2xl ring-1 ring-border-subtle"
+        />
         <h1 className="text-xl font-bold tracking-tight text-text-primary">
           Finanzas Personales
         </h1>
         <p className="mt-1 text-sm text-text-secondary">
-          Acceso privado a tu flujo de caja
+          {passkeyOnly
+            ? "Protegido con Face ID / Passkey"
+            : "Acceso privado a tu flujo de caja"}
         </p>
       </div>
 
@@ -100,51 +112,63 @@ export function LoginForm() {
         </div>
       )}
 
-      <form onSubmit={handlePasswordLogin} className="space-y-4">
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-text-secondary"
-          >
-            Contraseña maestra
-          </label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="h-12 w-full rounded-2xl bg-surface-2 pl-10 pr-4 text-sm text-text-primary placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-accent-primary"
-            />
+      {!passkeyOnly && (
+        <>
+          <form onSubmit={handlePasswordLogin} className="space-y-4">
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-text-secondary"
+              >
+                Contraseña maestra
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+                <input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="h-12 w-full rounded-2xl bg-surface-2 pl-10 pr-4 text-sm text-text-primary placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-accent-primary"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-12 w-full rounded-2xl bg-accent-primary text-sm font-bold text-black transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 touch-manipulation"
+            >
+              {loading ? "Verificando..." : "Entrar"}
+            </button>
+          </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-border-subtle" />
+            <span className="text-xs text-text-secondary">o</span>
+            <div className="h-px flex-1 bg-border-subtle" />
           </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="h-12 w-full rounded-2xl bg-accent-primary text-sm font-bold text-black transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 touch-manipulation"
-        >
-          {loading ? "Verificando..." : "Entrar"}
-        </button>
-      </form>
-
-      <div className="my-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-border-subtle" />
-        <span className="text-xs text-text-secondary">o</span>
-        <div className="h-px flex-1 bg-border-subtle" />
-      </div>
+        </>
+      )}
 
       <button
         type="button"
         onClick={handlePasskeyLogin}
         disabled={passkeyLoading}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-surface-2 text-sm font-semibold text-text-primary transition hover:bg-white/10 active:scale-[0.98] disabled:opacity-50 touch-manipulation"
+        className={`flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-bold transition active:scale-[0.98] disabled:opacity-50 touch-manipulation ${
+          passkeyOnly
+            ? "bg-accent-primary text-black hover:brightness-110"
+            : "bg-surface-2 text-text-primary hover:bg-white/10"
+        }`}
       >
-        <Fingerprint className="h-4 w-4 text-accent-primary" />
+        <Fingerprint
+          className={`h-4 w-4 ${
+            passkeyOnly ? "text-black" : "text-accent-primary"
+          }`}
+        />
         {passkeyLoading
           ? "Esperando biometría..."
           : "Desbloquear con Face ID / Passkey"}
