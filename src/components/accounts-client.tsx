@@ -1,22 +1,37 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Archive, CreditCard, Plus, Star, Wallet } from "lucide-react";
+import {
+  Archive,
+  CreditCard,
+  Plus,
+  Scale,
+  Search,
+  Star,
+  Wallet,
+} from "lucide-react";
 import {
   createAccountAction,
   toggleArchiveAccountAction,
   updateAccountAction,
 } from "@/app/actions/accounts";
-import { createTransactionAction } from "@/app/actions/transactions";
+import {
+  adjustAccountBalanceAction,
+  createTransactionAction,
+  settleInstallmentPlanEarlyAction,
+} from "@/app/actions/transactions";
 import { centsToDecimalString, formatCentsMxn } from "@/lib/finance/money";
 import type {
   AccountWithBalance,
   ActiveInstallmentPlanView,
+  TransactionView,
 } from "@/lib/finance/queries";
 
 interface AccountsClientProps {
   accounts: AccountWithBalance[];
   installmentPlans: ActiveInstallmentPlanView[];
+  historyTransactions: TransactionView[];
+  allTags: Array<{ id: string; name: string }>;
   todayStr: string;
 }
 
@@ -30,13 +45,28 @@ const TYPE_LABELS: Record<AccountWithBalance["type"], string> = {
 export function AccountsClient({
   accounts,
   installmentPlans,
+  historyTransactions,
+  allTags,
   todayStr,
 }: AccountsClientProps) {
   const [isPending, startTransition] = useTransition();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<AccountWithBalance | null>(null);
   const [payingCard, setPayingCard] = useState<AccountWithBalance | null>(null);
+  const [adjustingAcc, setAdjustingAcc] = useState<AccountWithBalance | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
+
+  // Ajuste de saldo real
+  const [realBalance, setRealBalance] = useState("");
+  const [adjustNote, setAdjustNote] = useState("");
+
+  // Filtros de historial
+  const [searchQuery, setSearchQuery] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [selectedTagId, setSelectedTagId] = useState("");
 
   const [name, setName] = useState("");
   const [type, setType] = useState<AccountWithBalance["type"]>("debit");
@@ -54,6 +84,57 @@ export function AccountsClient({
   const activeAccounts = accounts.filter((a) => !a.isArchived);
   const archivedAccounts = accounts.filter((a) => a.isArchived);
   const liquidAccounts = activeAccounts.filter((a) => a.type !== "credit_card");
+
+  const filteredHistory = historyTransactions.filter((tx) => {
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      const hay = [
+        tx.merchantName,
+        tx.description,
+        tx.accountName,
+        tx.categoryName,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (dateFrom && tx.transactionDate < dateFrom) return false;
+    if (dateTo && tx.transactionDate > dateTo) return false;
+    if (selectedTagId && !tx.tags.some((t) => t.id === selectedTagId)) {
+      return false;
+    }
+    return true;
+  });
+
+  function openAdjustModal(acc: AccountWithBalance) {
+    setAdjustingAcc(acc);
+    setRealBalance(centsToDecimalString(acc.balanceCents));
+    setAdjustNote("");
+    setError(null);
+  }
+
+  function handleSaveAdjustment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!adjustingAcc) return;
+    setError(null);
+
+    startTransition(async () => {
+      try {
+        await adjustAccountBalanceAction({
+          accountId: adjustingAcc.id,
+          currentDisplayedBalanceCents: adjustingAcc.balanceCents,
+          realBalance,
+          note: adjustNote || null,
+        });
+        setAdjustingAcc(null);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Error al ajustar saldo"
+        );
+      }
+    });
+  }
 
   function openNewForm() {
     setEditing(null);
@@ -254,17 +335,25 @@ export function AccountsClient({
                     <button
                       type="button"
                       onClick={() => openPayModal(acc)}
-                      className="min-h-[44px] flex-1 rounded-xl bg-accent-primary/15 px-3.5 text-xs font-semibold text-accent-primary hover:bg-accent-primary/25 touch-manipulation"
+                      className="min-h-[44px] flex-1 rounded-xl bg-accent-primary/15 px-3 text-xs font-semibold text-accent-primary hover:bg-accent-primary/25 touch-manipulation"
                     >
-                      Registrar pago
+                      Pagar
                     </button>
                   )}
                   <button
                     type="button"
-                    onClick={() => openEditForm(acc)}
-                    className={`min-h-[44px] rounded-xl bg-surface-2 px-3.5 text-xs font-medium text-text-primary hover:bg-white/10 touch-manipulation ${
+                    onClick={() => openAdjustModal(acc)}
+                    className={`flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-surface-2 px-3 text-xs font-medium text-text-primary hover:bg-white/10 touch-manipulation ${
                       isCard && liquidAccounts.length > 0 ? "" : "flex-1"
                     }`}
+                  >
+                    <Scale className="h-3.5 w-3.5 text-text-secondary" />
+                    Ajustar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(acc)}
+                    className="min-h-[44px] rounded-xl bg-surface-2 px-3 text-xs font-medium text-text-primary hover:bg-white/10 touch-manipulation"
                   >
                     Editar
                   </button>
@@ -309,6 +398,7 @@ export function AccountsClient({
                     Mensualidad
                   </th>
                   <th className="px-4 py-3 font-medium text-right">Restante</th>
+                  <th className="px-4 py-3 font-medium text-right">Acción</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
@@ -333,10 +423,135 @@ export function AccountsClient({
                     <td className="px-4 py-3 text-right tabular-nums font-semibold text-semantic-warning">
                       {formatCentsMxn(plan.remainingAmountCents)}
                     </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() =>
+                          startTransition(() =>
+                            settleInstallmentPlanEarlyAction(plan.id)
+                          )
+                        }
+                        className="min-h-[36px] rounded-lg bg-surface-2 px-2.5 text-[11px] font-semibold text-text-primary hover:bg-semantic-warning/20 hover:text-semantic-warning touch-manipulation"
+                      >
+                        Liquidar
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+      </section>
+
+      {/* Historial de movimientos con buscador y filtros */}
+      <section className="space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+          Historial de movimientos ({filteredHistory.length})
+        </h2>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+          <div className="relative sm:col-span-2">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar comercio, nota o cuenta..."
+              className="h-11 w-full rounded-xl bg-surface-1 pl-9 pr-3 text-xs text-text-primary ring-1 ring-border-subtle placeholder:text-zinc-600 focus:outline-none focus:ring-accent-primary"
+            />
+          </div>
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            aria-label="Desde"
+            className="h-11 rounded-xl bg-surface-1 px-3 text-xs text-text-primary ring-1 ring-border-subtle focus:outline-none focus:ring-accent-primary"
+          />
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            aria-label="Hasta"
+            className="h-11 rounded-xl bg-surface-1 px-3 text-xs text-text-primary ring-1 ring-border-subtle focus:outline-none focus:ring-accent-primary"
+          />
+        </div>
+
+        {allTags.length > 0 && (
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto py-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedTagId("")}
+              className={`min-h-[36px] shrink-0 rounded-full px-3 text-xs font-medium transition ${
+                selectedTagId === ""
+                  ? "bg-accent-primary text-black"
+                  : "bg-surface-1 text-text-secondary ring-1 ring-border-subtle"
+              }`}
+            >
+              Todas
+            </button>
+            {allTags.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() =>
+                  setSelectedTagId(selectedTagId === t.id ? "" : t.id)
+                }
+                className={`min-h-[36px] shrink-0 rounded-full px-3 text-xs font-medium transition ${
+                  selectedTagId === t.id
+                    ? "bg-accent-primary text-black"
+                    : "bg-surface-1 text-text-secondary ring-1 ring-border-subtle"
+                }`}
+              >
+                #{t.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {filteredHistory.length === 0 ? (
+          <div className="rounded-2xl bg-surface-1 p-6 text-center text-sm text-text-secondary ring-1 ring-border-subtle">
+            Sin movimientos que coincidan con los filtros.
+          </div>
+        ) : (
+          <div className="divide-y divide-border-subtle rounded-2xl bg-surface-1 ring-1 ring-border-subtle">
+            {filteredHistory.slice(0, 40).map((tx) => (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-medium text-text-primary">
+                    {tx.merchantName ||
+                      tx.description ||
+                      tx.categoryName ||
+                      "Movimiento"}
+                  </div>
+                  <div className="truncate text-xs text-text-secondary">
+                    {tx.transactionDate} · {tx.accountName}
+                    {tx.categoryName ? ` · ${tx.categoryName}` : ""}
+                    {tx.type === "adjustment" ? " · Ajuste" : ""}
+                  </div>
+                </div>
+                <div
+                  className={`tabular-nums shrink-0 font-semibold ${
+                    tx.type === "income"
+                      ? "text-semantic-income"
+                      : tx.type === "adjustment"
+                        ? "text-semantic-warning"
+                        : "text-text-primary"
+                  }`}
+                >
+                  {tx.type === "income"
+                    ? "+"
+                    : tx.type === "expense"
+                      ? "-"
+                      : ""}
+                  {formatCentsMxn(tx.amountCents)}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>
@@ -595,6 +810,81 @@ export function AccountsClient({
                 className="min-h-[44px] rounded-xl bg-accent-primary px-5 text-xs font-bold text-black"
               >
                 {isPending ? "Registrando..." : "Registrar pago"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal ajustar saldo real */}
+      {adjustingAcc && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAdjustingAcc(null);
+          }}
+        >
+          <form
+            onSubmit={handleSaveAdjustment}
+            className="w-full max-w-sm space-y-4 rounded-t-3xl border border-border-subtle bg-surface-1 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:rounded-3xl sm:pb-5"
+          >
+            <div>
+              <h3 className="text-base font-bold text-text-primary">
+                Ajustar saldo real · {adjustingAcc.name}
+              </h3>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                Saldo actual en app: {formatCentsMxn(adjustingAcc.balanceCents)}
+                . Este ajuste no afecta tus reportes de ingresos/gastos.
+              </p>
+            </div>
+            {error && (
+              <div className="rounded-xl border border-semantic-expense/30 bg-semantic-expense/10 p-2.5 text-xs text-semantic-expense">
+                {error}
+              </div>
+            )}
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1 block text-xs text-text-secondary">
+                  {adjustingAcc.type === "credit_card"
+                    ? "Deuda real actual (MXN)"
+                    : "Saldo real actual (MXN)"}
+                </label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  value={realBalance}
+                  onChange={(e) => setRealBalance(e.target.value)}
+                  className="tabular-nums h-11 w-full rounded-xl bg-surface-2 px-3 text-sm font-bold text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-text-secondary">
+                  Nota opcional
+                </label>
+                <input
+                  type="text"
+                  value={adjustNote}
+                  onChange={(e) => setAdjustNote(e.target.value)}
+                  placeholder="Conciliación con app del banco"
+                  className="h-11 w-full rounded-xl bg-surface-2 px-3 text-xs text-text-primary placeholder:text-zinc-600"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setAdjustingAcc(null)}
+                className="min-h-[44px] rounded-xl bg-surface-2 px-4 text-xs text-text-secondary"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={isPending}
+                className="min-h-[44px] rounded-xl bg-accent-primary px-5 text-xs font-bold text-black"
+              >
+                {isPending ? "Guardando..." : "Aplicar ajuste"}
               </button>
             </div>
           </form>

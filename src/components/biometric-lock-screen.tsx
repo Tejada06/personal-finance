@@ -20,6 +20,7 @@ export function BiometricLockScreen({
     hasPasskeys && !initialUnlocked
   );
   const [unlocking, setUnlocking] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hiddenAtRef = useRef<number | null>(null);
   const unlockingRef = useRef(false);
@@ -27,8 +28,15 @@ export function BiometricLockScreen({
 
   const triggerUnlock = useCallback(async () => {
     if (unlockingRef.current) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setOffline(true);
+      setError("Sin conexión a internet. Conéctate para verificar Face ID.");
+      return;
+    }
+
     unlockingRef.current = true;
     setUnlocking(true);
+    setOffline(false);
     setError(null);
 
     try {
@@ -55,9 +63,13 @@ export function BiometricLockScreen({
       }
 
       setLocked(false);
+      setOffline(false);
       setError(null);
     } catch (err) {
-      if (err instanceof Error && err.name === "NotAllowedError") {
+      if (err instanceof TypeError || (typeof navigator !== "undefined" && !navigator.onLine)) {
+        setOffline(true);
+        setError("Sin conexión a internet. Toca para reintentar.");
+      } else if (err instanceof Error && err.name === "NotAllowedError") {
         setError("Autenticación cancelada. Toca el botón para reintentar.");
       } else {
         setError("No se pudo validar con Face ID. Intenta de nuevo.");
@@ -136,7 +148,11 @@ export function BiometricLockScreen({
           className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent-primary text-sm font-bold text-black transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 touch-manipulation"
         >
           <Fingerprint className="h-5 w-5" />
-          {unlocking ? "Verificando Face ID..." : "Desbloquear con Face ID"}
+          {unlocking
+            ? "Verificando Face ID..."
+            : offline
+              ? "Sin conexión — Reintentar"
+              : "Desbloquear con Face ID"}
         </button>
       </div>
     </div>

@@ -51,6 +51,13 @@ export const transactionTypeEnum = pgEnum("transaction_type", [
   "expense",
   "transfer",
   "cc_payment",
+  "adjustment",
+]);
+
+export const installmentPlanStatusEnum = pgEnum("installment_plan_status", [
+  "active",
+  "completed",
+  "cancelled_early",
 ]);
 
 export const transactionStatusEnum = pgEnum("transaction_status", [
@@ -80,6 +87,7 @@ export const categories = pgTable("categories", {
   icon: text("icon").notNull().default("tag"),
   color: text("color").notNull().default("#10b981"),
   sortOrder: integer("sort_order").notNull().default(0),
+  monthlyBudgetCents: integer("monthly_budget_cents"),
 });
 
 export const tags = pgTable("tags", {
@@ -99,6 +107,7 @@ export const installmentPlans = pgTable("installment_plans", {
   merchantName: text("merchant_name"),
   totalAmountCents: integer("total_amount_cents").notNull(),
   totalInstallments: smallint("total_installments").notNull(),
+  status: installmentPlanStatusEnum("status").notNull().default("active"),
   startDate: date("start_date", { mode: "string" }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -152,6 +161,7 @@ export const transactions = pgTable(
     merchantName: text("merchant_name"),
     merchantNormalized: text("merchant_normalized"),
     description: text("description"),
+    dedupFingerprint: text("dedup_fingerprint"),
     transactionDate: date("transaction_date", { mode: "string" }).notNull(),
     statementCycleDate: date("statement_cycle_date", { mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -162,6 +172,7 @@ export const transactions = pgTable(
     index("idx_tx_cc_cycle").on(table.accountId, table.statementCycleDate),
     index("idx_tx_status").on(table.status),
     index("idx_tx_merchant_norm").on(table.merchantNormalized, table.createdAt),
+    index("idx_tx_dedup").on(table.dedupFingerprint, table.createdAt),
     uniqueIndex("uq_tx_recurring_due")
       .on(table.recurringTemplateId, table.transactionDate)
       .where(sql`${table.recurringTemplateId} IS NOT NULL`),

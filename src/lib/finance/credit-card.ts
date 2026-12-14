@@ -50,8 +50,9 @@ export function addMonthsToParts(
 }
 
 export function getTodayMexicoCity(): string {
+  const timeZone = process.env.APP_TIMEZONE || "America/Monterrey";
   const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Mexico_City",
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -195,7 +196,7 @@ export function buildInstallmentSchedule(params: {
 }
 
 export interface CycleTransactionInput {
-  type: "income" | "expense" | "transfer" | "cc_payment";
+  type: "income" | "expense" | "transfer" | "cc_payment" | "adjustment";
   status: "posted" | "needs_review" | "pending_confirmation";
   amountCents: number;
 }

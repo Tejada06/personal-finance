@@ -24,6 +24,7 @@ interface ReportsClientProps {
     name: string;
     color: string;
     amountCents: number;
+    monthlyBudgetCents: number | null;
   }>;
   monthlyTrend: Array<{
     month: string;
@@ -180,6 +181,14 @@ export function ReportsClient({
                 totalExpenseCents > 0
                   ? Math.round((item.amountCents / totalExpenseCents) * 100)
                   : 0;
+              const budget = item.monthlyBudgetCents;
+              const budgetPct =
+                budget && budget > 0
+                  ? Math.min(100, Math.round((item.amountCents / budget) * 100))
+                  : null;
+              const overBudget =
+                budget && budget > 0 && item.amountCents > budget;
+
               return (
                 <div key={item.categoryId} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
@@ -192,14 +201,15 @@ export function ReportsClient({
                     </span>
                     <span className="tabular-nums text-text-secondary">
                       {formatCentsMxn(item.amountCents)} ({pct}%)
+                      {budget ? ` / ${formatCentsMxn(budget)}` : ""}
                     </span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
                     <div
                       className="h-full rounded-full"
                       style={{
-                        width: `${pct}%`,
-                        backgroundColor: item.color,
+                        width: `${budgetPct ?? pct}%`,
+                        backgroundColor: overBudget ? "#f87171" : item.color,
                       }}
                     />
                   </div>

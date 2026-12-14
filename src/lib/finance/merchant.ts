@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
 import { transactions } from "@/db/schema";
@@ -44,4 +45,20 @@ export async function findLastCategoryForMerchant(
     .limit(1);
 
   return rows[0]?.categoryId ?? null;
+}
+
+/**
+ * Calcula un fingerprint determinístico para deduplicar envíos repetidos del webhook
+ * de Atajos de iOS dentro de una ventana de 30 segundos.
+ */
+export function computeWebhookFingerprint(
+  amountCents: number,
+  merchantNormalized: string,
+  cardAlias?: string | null
+): string {
+  const aliasNorm = (cardAlias ?? "").trim().toLowerCase();
+  return crypto
+    .createHash("sha256")
+    .update(`${amountCents}:${merchantNormalized}:${aliasNorm}`)
+    .digest("hex");
 }

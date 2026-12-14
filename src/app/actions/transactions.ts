@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import {
@@ -434,6 +434,70 @@ export async function deleteTransactionAction(id: string) {
 
   revalidatePath("/");
   revalidatePath("/inbox");
+  revalidatePath("/accounts");
+  revalidatePath("/reports");
+}
+
+export async function adjustAccountBalanceAction(input: {
+  accountId: string;
+  currentDisplayedBalanceCents: number;
+  realBalance: string;
+  note?: string | null;
+}) {
+  await requireSession();
+  const realBalanceCents = parseMxnToCents(input.realBalance);
+  const deltaCents = realBalanceCents - input.currentDisplayedBalanceCents;
+  if (deltaCents === 0) return;
+
+  const db = getDb();
+  const today = getTodayMexicoCity();
+
+  await db.insert(transactions).values({
+    accountId: input.accountId,
+    type: "adjustment",
+    status: "posted",
+    amountCents: deltaCents,
+    description: input.note?.trim() || "Ajuste rápido de saldo real",
+    transactionDate: today,
+  });
+
+  revalidatePath("/");
+  revalidatePath("/accounts");
+  revalidatePath("/reports");
+}
+
+export async function settleInstallmentPlanEarlyAction(planId: string) {
+  await requireSession();
+  const db = getDb();
+  const today = getTodayMexicoCity();
+
+  await db.transaction(async (tx) => {
+    const [plan] = await tx
+      .select()
+      .from(installmentPlans)
+      .where(eq(installmentPlans.id, planId))
+      .limit(1);
+
+    if (!plan) {
+      throw new Error("Plan MSI no encontrado");
+    }
+
+    await tx
+      .update(installmentPlans)
+      .set({ status: "cancelled_early" })
+      .where(eq(installmentPlans.id, planId));
+
+    await tx
+      .delete(transactions)
+      .where(
+        and(
+          eq(transactions.installmentPlanId, planId),
+          gt(transactions.transactionDate, today)
+        )
+      );
+  });
+
+  revalidatePath("/");
   revalidatePath("/accounts");
   revalidatePath("/reports");
 }

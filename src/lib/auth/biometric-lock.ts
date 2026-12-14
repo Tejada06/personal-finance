@@ -5,12 +5,15 @@ export const BIOMETRIC_UNLOCK_COOKIE = "biometric_unlocked_until";
 export const BIOMETRIC_UNLOCK_TTL_SECONDS = 300; // 5 minutos
 
 /**
- * Regla de exclusividad Passkey (Opción A):
- * El login por contraseña maestra solo se permite durante el bootstrap inicial
- * cuando aún no hay Passkeys registradas.
+ * Regla de exclusividad Passkey (Opción A) con respaldo de emergencia:
+ * El login por contraseña maestra solo se permite cuando aún no hay Passkeys
+ * registradas o cuando ALLOW_PASSWORD_FALLBACK === "true".
  */
-export function shouldAllowPasswordLogin(passkeyCount: number): boolean {
-  return passkeyCount === 0;
+export function shouldAllowPasswordLogin(
+  passkeyCount: number,
+  allowPasswordFallback: boolean = process.env.ALLOW_PASSWORD_FALLBACK === "true"
+): boolean {
+  return passkeyCount === 0 || allowPasswordFallback;
 }
 
 export async function createBiometricUnlockToken(

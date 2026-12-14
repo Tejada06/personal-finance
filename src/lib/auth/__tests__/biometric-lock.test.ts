@@ -6,10 +6,11 @@ import {
 import { verifyToken } from "../session";
 
 describe("biometric-lock", () => {
-  it("permite login por contraseña solo cuando no hay Passkeys registradas", () => {
-    expect(shouldAllowPasswordLogin(0)).toBe(true);
-    expect(shouldAllowPasswordLogin(1)).toBe(false);
-    expect(shouldAllowPasswordLogin(3)).toBe(false);
+  it("permite login por contraseña solo sin Passkeys o con ALLOW_PASSWORD_FALLBACK", () => {
+    expect(shouldAllowPasswordLogin(0, false)).toBe(true);
+    expect(shouldAllowPasswordLogin(1, false)).toBe(false);
+    expect(shouldAllowPasswordLogin(3, false)).toBe(false);
+    expect(shouldAllowPasswordLogin(1, true)).toBe(true);
   });
 
   it("genera y verifica un token HMAC válido para desbloqueo biométrico", async () => {

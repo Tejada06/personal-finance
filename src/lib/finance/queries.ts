@@ -54,7 +54,7 @@ export interface TransactionView {
   installmentNumber: number | null;
   installmentTotal: number | null;
   recurringTemplateId: string | null;
-  type: "income" | "expense" | "transfer" | "cc_payment";
+  type: "income" | "expense" | "transfer" | "cc_payment" | "adjustment";
   status: "posted" | "needs_review" | "pending_confirmation";
   amountCents: number;
   originalAmount: string | null;
@@ -103,7 +103,7 @@ export async function getAccountsWithBalances(includeArchived = false): Promise<
           : null;
 
       const cycleTxs: Array<{
-        type: "income" | "expense" | "transfer" | "cc_payment";
+        type: "income" | "expense" | "transfer" | "cc_payment" | "adjustment";
         status: "posted" | "needs_review" | "pending_confirmation";
         amountCents: number;
       }> = [];
@@ -117,7 +117,12 @@ export async function getAccountsWithBalances(includeArchived = false): Promise<
           debtCents += tx.amountCents;
         } else if (isSource && tx.type === "income") {
           debtCents -= tx.amountCents;
-        } else if (isTarget && (tx.type === "cc_payment" || tx.type === "transfer")) {
+        } else if (isSource && tx.type === "adjustment") {
+          debtCents += tx.amountCents;
+        } else if (
+          isTarget &&
+          (tx.type === "cc_payment" || tx.type === "transfer")
+        ) {
           debtCents -= tx.amountCents;
         }
 
@@ -128,7 +133,7 @@ export async function getAccountsWithBalances(includeArchived = false): Promise<
               status: tx.status,
               amountCents: tx.amountCents,
             });
-          } else if (isSource) {
+          } else if (isSource && tx.type !== "adjustment") {
             cycleTxs.push({
               type: tx.type,
               status: tx.status,
@@ -158,8 +163,9 @@ export async function getAccountsWithBalances(includeArchived = false): Promise<
     let balanceCents = acc.initialBalanceCents;
     for (const tx of activeTxs) {
       if (tx.accountId === acc.id) {
-        if (tx.type === "income") balanceCents += tx.amountCents;
-        else if (
+        if (tx.type === "income" || tx.type === "adjustment") {
+          balanceCents += tx.amountCents;
+        } else if (
           tx.type === "expense" ||
           tx.type === "transfer" ||
           tx.type === "cc_payment"
@@ -404,6 +410,7 @@ export async function getActiveInstallmentPlans(): Promise<
     db
       .select()
       .from(installmentPlans)
+      .where(eq(installmentPlans.status, "active"))
       .orderBy(desc(installmentPlans.createdAt)),
     db.select().from(accounts),
     db.select().from(categories),
@@ -482,9 +489,18 @@ export async function getMonthlyReportData(
 
   let totalIncomeCents = 0;
   let totalExpenseCents = 0;
+  const catBudgetMap = new Map(
+    allCategories.map((c) => [c.id, c.monthlyBudgetCents ?? null])
+  );
   const expenseByCategory = new Map<
     string,
-    { categoryId: string; name: string; color: string; amountCents: number }
+    {
+      categoryId: string;
+      name: string;
+      color: string;
+      amountCents: number;
+      monthlyBudgetCents: number | null;
+    }
   >();
   const incomeByCategory = new Map<
     string,
@@ -492,7 +508,13 @@ export async function getMonthlyReportData(
   >();
 
   for (const tx of hydrated) {
-    if (tx.type === "transfer" || tx.type === "cc_payment") continue;
+    if (
+      tx.type === "transfer" ||
+      tx.type === "cc_payment" ||
+      tx.type === "adjustment"
+    ) {
+      continue;
+    }
 
     const catKey = tx.categoryId ?? "uncategorized";
     const catName = tx.categoryName ?? "Sin categoría";
@@ -515,6 +537,7 @@ export async function getMonthlyReportData(
         name: catName,
         color: catColor,
         amountCents: 0,
+        monthlyBudgetCents: catBudgetMap.get(catKey) ?? null,
       };
       current.amountCents += tx.amountCents;
       expenseByCategory.set(catKey, current);
@@ -573,6 +596,22 @@ export async function getMonthlyReportData(
     allCategories,
     allTags,
   };
+}
+
+export async function getAccountHistoryData() {
+  const db = getDb();
+  const [recentRaw, allTags] = await Promise.all([
+    db
+      .select()
+      .from(transactions)
+      .where(ne(transactions.status, "pending_confirmation"))
+      .orderBy(desc(transactions.transactionDate), desc(transactions.createdAt))
+      .limit(150),
+    db.select().from(tags).orderBy(asc(tags.name)),
+  ]);
+
+  const items = await hydrateTransactions(recentRaw);
+  return { transactions: items, tags: allTags };
 }
 
 export async function getSettingsData() {

@@ -21,7 +21,7 @@ export function IosHeader({
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(window.scrollY > 12);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -30,19 +30,19 @@ export function IosHeader({
 
   return (
     <>
-      {/* Header móvil iOS nativo colapsable */}
+      {/* Header móvil iOS nativo colapsable — siempre legible sobre el contenido */}
       <header
-        className={`sticky top-0 z-20 -mx-4 px-4 pt-[calc(env(safe-area-inset-top)+10px)] transition-colors duration-200 sm:-mx-6 sm:px-6 lg:hidden ${
+        className={`sticky top-0 z-30 -mx-4 px-4 pt-[calc(env(safe-area-inset-top)+14px)] transition-all duration-200 sm:-mx-6 sm:px-6 lg:hidden ${
           scrolled
-            ? "border-b border-border-subtle bg-black/80 pb-2.5 backdrop-blur-xl"
-            : "bg-black/0 pb-3"
+            ? "border-b border-border-subtle bg-black/85 pb-2.5 backdrop-blur-xl"
+            : "bg-bg-canvas/95 pb-3 backdrop-blur-md"
         }`}
       >
         <div className="flex min-h-[44px] items-center justify-between gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h1
               className={`truncate font-bold tracking-tight text-text-primary transition-all duration-200 ${
-                scrolled ? "text-[17px]" : "text-[28px] leading-tight"
+                scrolled ? "text-[18px] leading-snug" : "text-[28px] leading-tight"
               }`}
             >
               {title}

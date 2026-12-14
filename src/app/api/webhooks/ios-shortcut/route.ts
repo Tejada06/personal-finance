@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq, ilike } from "drizzle-orm";
+import { and, desc, eq, gte, ilike } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { accounts, transactions } from "@/db/schema";
@@ -9,6 +9,7 @@ import {
   getTodayMexicoCity,
 } from "@/lib/finance/credit-card";
 import {
+  computeWebhookFingerprint,
   findLastCategoryForMerchant,
   normalizeMerchant,
 } from "@/lib/finance/merchant";
@@ -18,6 +19,7 @@ const shortcutPayloadSchema = z.object({
   amount: z.union([z.number().positive(), z.string().min(1)]),
   merchant: z.string().trim().min(1).max(160),
   cardAlias: z.string().trim().max(80).optional(),
+  note: z.string().trim().max(240).optional(),
   currency: z.string().trim().length(3).optional(),
   date: z
     .string()
@@ -25,13 +27,17 @@ const shortcutPayloadSchema = z.object({
     .optional(),
 });
 
+const DEDUP_WINDOW_MS = 30_000;
+
 export async function POST(request: NextRequest) {
   const authHeader = request.headers.get("authorization") ?? "";
   const token = authHeader.startsWith("Bearer ")
     ? authHeader.slice(7).trim()
     : "";
 
-  if (!constantTimeTokenEqual(token, process.env.IOS_SHORTCUT_TOKEN)) {
+  const expectedSecret =
+    process.env.WEBHOOK_SECRET || process.env.IOS_SHORTCUT_TOKEN;
+  if (!constantTimeTokenEqual(token, expectedSecret)) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
@@ -65,8 +71,40 @@ export async function POST(request: NextRequest) {
   }
 
   const db = getDb();
-  const { merchant, cardAlias, currency, date } = parsed.data;
+  const { merchant, cardAlias, note, currency, date } = parsed.data;
   const txDate = date ?? getTodayMexicoCity();
+  const merchantNormalized = normalizeMerchant(merchant);
+  const dedupFingerprint = computeWebhookFingerprint(
+    amountCents,
+    merchantNormalized,
+    cardAlias
+  );
+
+  // Deduplicación de 30 segundos
+  const windowStart = new Date(Date.now() - DEDUP_WINDOW_MS);
+  const [recentDup] = await db
+    .select({
+      id: transactions.id,
+      status: transactions.status,
+      accountId: transactions.accountId,
+      categoryId: transactions.categoryId,
+    })
+    .from(transactions)
+    .where(
+      and(
+        eq(transactions.dedupFingerprint, dedupFingerprint),
+        gte(transactions.createdAt, windowStart)
+      )
+    )
+    .orderBy(desc(transactions.createdAt))
+    .limit(1);
+
+  if (recentDup) {
+    return NextResponse.json(
+      { ok: true, deduplicated: true, transaction: recentDup },
+      { status: 200 }
+    );
+  }
 
   // Resolver cuenta por alias o por bandera default
   let targetAccount = cardAlias
@@ -116,7 +154,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const merchantNormalized = normalizeMerchant(merchant);
   const suggestedCategoryId = await findLastCategoryForMerchant(
     db,
     merchantNormalized
@@ -142,7 +179,8 @@ export async function POST(request: NextRequest) {
       originalCurrency: isForeign ? upperCurrency : null,
       merchantName: merchant,
       merchantNormalized,
-      description: merchant,
+      description: note || merchant,
+      dedupFingerprint,
       transactionDate: txDate,
       statementCycleDate,
     })
@@ -156,6 +194,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(
     {
       ok: true,
+      deduplicated: false,
       transaction: created,
       accountName: targetAccount.name,
     },

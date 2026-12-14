@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { startRegistration } from "@simplewebauthn/browser";
 import {
@@ -57,6 +57,43 @@ export function SettingsClient({
   const [catName, setCatName] = useState("");
   const [catType, setCatType] = useState<"expense" | "income">("expense");
   const [catColor, setCatColor] = useState("#10b981");
+  const [catBudget, setCatBudget] = useState("");
+  const lastBackupIso = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("storage", onStoreChange);
+      window.addEventListener("fp-backup-updated", onStoreChange);
+      return () => {
+        window.removeEventListener("storage", onStoreChange);
+        window.removeEventListener("fp-backup-updated", onStoreChange);
+      };
+    },
+    () => window.localStorage.getItem("fp_last_backup_at"),
+    () => null
+  );
+
+  const lastBackupLabel = (() => {
+    if (!lastBackupIso) return "Sin respaldos registrados";
+    const todayMs = new Date(`${todayStr}T00:00:00Z`).getTime();
+    const backupMs = new Date(
+      `${lastBackupIso.slice(0, 10)}T00:00:00Z`
+    ).getTime();
+    const days = Math.max(
+      0,
+      Math.floor((todayMs - backupMs) / (1000 * 60 * 60 * 24))
+    );
+    return days === 0
+      ? "Último respaldo: hoy"
+      : `Último respaldo: hace ${days} día(s)`;
+  })();
+
+  function recordBackupDownload() {
+    try {
+      window.localStorage.setItem("fp_last_backup_at", new Date().toISOString());
+      window.dispatchEvent(new Event("fp-backup-updated"));
+    } catch {
+      // ignorar
+    }
+  }
 
   const [recDesc, setRecDesc] = useState("");
   const [recAmount, setRecAmount] = useState("");
@@ -114,8 +151,10 @@ export function SettingsClient({
           name: catName,
           type: catType,
           color: catColor,
+          monthlyBudget: catBudget || null,
         });
         setCatName("");
+        setCatBudget("");
       } catch (err) {
         setErrorMsg(
           err instanceof Error ? err.message : "Error al crear categoría"
@@ -184,11 +223,15 @@ export function SettingsClient({
         </h2>
         <p className="mt-1 text-xs text-text-secondary">
           Descarga tus movimientos en CSV para hojas de cálculo o un respaldo
-          íntegro en JSON de todas tus tablas.
+          íntegro en JSON de todas tus tablas.{" "}
+          <span className="font-medium text-text-primary">
+            ({lastBackupLabel})
+          </span>
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a
             href="/api/export?format=csv"
+            onClick={recordBackupDownload}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent-primary px-4 text-xs font-bold text-black transition hover:brightness-110 touch-manipulation"
           >
             <Download className="h-3.5 w-3.5" />
@@ -196,6 +239,7 @@ export function SettingsClient({
           </a>
           <a
             href="/api/export?format=json"
+            onClick={recordBackupDownload}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-surface-2 px-4 text-xs font-semibold text-text-primary transition hover:bg-white/10 touch-manipulation"
           >
             <Download className="h-3.5 w-3.5" />
@@ -458,6 +502,14 @@ Content-Type: application/json
             <option value="expense">Gasto</option>
             <option value="income">Ingreso</option>
           </select>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={catBudget}
+            onChange={(e) => setCatBudget(e.target.value)}
+            placeholder="Presupuesto MXN (opc.)"
+            className="tabular-nums h-11 w-36 rounded-xl bg-surface-2 px-3 text-xs text-text-primary placeholder:text-zinc-600"
+          />
           <input
             type="color"
             value={catColor}

@@ -13,12 +13,17 @@ const categorySchema = z.object({
   name: z.string().trim().min(1).max(40),
   type: z.enum(["income", "expense"]),
   color: z.string().trim().min(4).max(20).default("#10b981"),
+  monthlyBudget: z.string().optional().nullable(),
 });
 
 export async function createCategoryAction(input: z.infer<typeof categorySchema>) {
   await requireSession();
   const data = categorySchema.parse(input);
   const db = getDb();
+  const monthlyBudgetCents =
+    data.monthlyBudget && data.monthlyBudget.trim() !== ""
+      ? parseMxnToCents(data.monthlyBudget)
+      : null;
 
   await db.insert(categories).values({
     name: data.name,
@@ -26,6 +31,8 @@ export async function createCategoryAction(input: z.infer<typeof categorySchema>
     color: data.color,
     icon: "tag",
     sortOrder: 99,
+    monthlyBudgetCents:
+      monthlyBudgetCents && monthlyBudgetCents > 0 ? monthlyBudgetCents : null,
   });
 
   revalidatePath("/");
