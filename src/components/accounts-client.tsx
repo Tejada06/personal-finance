@@ -38,7 +38,6 @@ export function AccountsClient({
   const [payingCard, setPayingCard] = useState<AccountWithBalance | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Campos de formulario de cuenta
   const [name, setName] = useState("");
   const [type, setType] = useState<AccountWithBalance["type"]>("debit");
   const [initialBalance, setInitialBalance] = useState("0");
@@ -48,7 +47,6 @@ export function AccountsClient({
   const [shortcutAlias, setShortcutAlias] = useState("");
   const [isDefaultShortcut, setIsDefaultShortcut] = useState(false);
 
-  // Campos de pago de tarjeta
   const [payFromAccountId, setPayFromAccountId] = useState("");
   const [payAmount, setPayAmount] = useState("");
   const [payDate, setPayDate] = useState(todayStr);
@@ -161,16 +159,15 @@ export function AccountsClient({
         <button
           type="button"
           onClick={openNewForm}
-          className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
+          className="flex min-h-[44px] items-center gap-2 rounded-xl bg-accent-primary px-4 text-xs font-bold text-black transition hover:brightness-110 active:scale-[0.98] touch-manipulation"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4 stroke-[2.5]" />
           Nueva cuenta
         </button>
       </div>
 
-      {/* Listado de cuentas activas */}
       {activeAccounts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-800 p-8 text-center text-sm text-zinc-500">
+        <div className="rounded-2xl bg-surface-1 p-8 text-center text-sm text-text-secondary ring-1 ring-border-subtle">
           No hay cuentas activas. Crea tu primera cuenta de débito, efectivo o
           tarjeta de crédito.
         </div>
@@ -181,16 +178,16 @@ export function AccountsClient({
             return (
               <div
                 key={acc.id}
-                className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5"
+                className="flex flex-col justify-between rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <div
-                        className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                           isCard
-                            ? "bg-rose-500/15 text-rose-400"
-                            : "bg-emerald-500/15 text-emerald-400"
+                            ? "bg-semantic-expense/15 text-semantic-expense"
+                            : "bg-accent-primary/15 text-accent-primary"
                         }`}
                       >
                         {isCard ? (
@@ -200,18 +197,18 @@ export function AccountsClient({
                         )}
                       </div>
                       <div>
-                        <div className="flex items-center gap-2 font-semibold text-zinc-100">
+                        <div className="flex items-center gap-2 font-semibold text-text-primary">
                           {acc.name}
                           {acc.isDefaultShortcut && (
                             <span
                               title="Cuenta por defecto para Atajos iOS"
-                              className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300"
+                              className="inline-flex items-center gap-1 rounded-full bg-semantic-warning/15 px-2 py-0.5 text-[10px] font-semibold text-semantic-warning"
                             >
                               <Star className="h-2.5 w-2.5" /> iOS
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-zinc-400">
+                        <div className="text-xs text-text-secondary">
                           {TYPE_LABELS[acc.type]}
                           {acc.shortcutAlias
                             ? ` · Alias: "${acc.shortcutAlias}"`
@@ -220,26 +217,28 @@ export function AccountsClient({
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[11px] text-zinc-400">
+                      <div className="text-[11px] text-text-secondary">
                         {isCard ? "Deuda total" : "Saldo"}
                       </div>
-                      <div className="tabular-nums text-lg font-bold text-zinc-100">
+                      <div className="tabular-nums text-lg font-bold text-text-primary">
                         {formatCentsMxn(acc.balanceCents)}
                       </div>
                     </div>
                   </div>
 
                   {isCard && (
-                    <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 text-xs">
+                    <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-3 text-xs">
                       <div>
-                        <span className="text-zinc-500">Para no gen. intereses</span>
-                        <div className="tabular-nums font-semibold text-amber-300">
+                        <span className="text-text-secondary">
+                          Para no gen. intereses
+                        </span>
+                        <div className="tabular-nums font-semibold text-semantic-warning">
                           {formatCentsMxn(acc.paymentDueCents ?? 0)}
                         </div>
                       </div>
                       <div>
-                        <span className="text-zinc-500">Corte / Pago</span>
-                        <div className="font-medium text-zinc-300">
+                        <span className="text-text-secondary">Corte / Pago</span>
+                        <div className="font-medium text-text-primary">
                           Día {acc.cutoffDay} / Día {acc.paymentDueDay}
                         </div>
                       </div>
@@ -252,7 +251,7 @@ export function AccountsClient({
                     <button
                       type="button"
                       onClick={() => openPayModal(acc)}
-                      className="rounded-xl bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25"
+                      className="min-h-[44px] rounded-xl bg-accent-primary/15 px-3.5 text-xs font-semibold text-accent-primary hover:bg-accent-primary/25 touch-manipulation"
                     >
                       Registrar pago
                     </button>
@@ -260,7 +259,7 @@ export function AccountsClient({
                   <button
                     type="button"
                     onClick={() => openEditForm(acc)}
-                    className="rounded-xl border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+                    className="min-h-[44px] rounded-xl bg-surface-2 px-3.5 text-xs font-medium text-text-primary hover:bg-white/10 touch-manipulation"
                   >
                     Editar
                   </button>
@@ -272,7 +271,7 @@ export function AccountsClient({
                         toggleArchiveAccountAction(acc.id, true)
                       )
                     }
-                    className="rounded-xl border border-zinc-800 p-1.5 text-zinc-500 hover:text-zinc-200"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-text-secondary hover:text-text-primary touch-manipulation"
                     title="Archivar cuenta"
                   >
                     <Archive className="h-4 w-4" />
@@ -286,36 +285,38 @@ export function AccountsClient({
 
       {/* Planes MSI activos */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
           Meses Sin Intereses activos ({installmentPlans.length})
         </h2>
         {installmentPlans.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
+          <div className="rounded-2xl bg-surface-1 p-6 text-center text-sm text-text-secondary ring-1 ring-border-subtle">
             No tienes compras a MSI registradas.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/50">
+          <div className="overflow-x-auto rounded-2xl bg-surface-1 ring-1 ring-border-subtle">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-800 text-zinc-400">
+              <thead className="border-b border-border-subtle text-text-secondary">
                 <tr>
                   <th className="px-4 py-3 font-medium">Descripción</th>
                   <th className="px-4 py-3 font-medium">Tarjeta</th>
                   <th className="px-4 py-3 font-medium">Avance</th>
-                  <th className="px-4 py-3 font-medium text-right">Mensualidad</th>
+                  <th className="px-4 py-3 font-medium text-right">
+                    Mensualidad
+                  </th>
                   <th className="px-4 py-3 font-medium text-right">Restante</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70">
+              <tbody className="divide-y divide-border-subtle">
                 {installmentPlans.map((plan) => (
-                  <tr key={plan.id} className="text-zinc-200">
+                  <tr key={plan.id} className="text-text-primary">
                     <td className="px-4 py-3">
                       <div className="font-medium">{plan.description}</div>
-                      <div className="text-[11px] text-zinc-500">
+                      <div className="text-[11px] text-text-secondary">
                         {plan.categoryName} · Total{" "}
                         {formatCentsMxn(plan.totalAmountCents)}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-zinc-400">
+                    <td className="px-4 py-3 text-text-secondary">
                       {plan.accountName}
                     </td>
                     <td className="px-4 py-3 tabular-nums">
@@ -324,7 +325,7 @@ export function AccountsClient({
                     <td className="px-4 py-3 text-right tabular-nums">
                       {formatCentsMxn(plan.monthlyAmountCents)}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-amber-300">
+                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-semantic-warning">
                       {formatCentsMxn(plan.remainingAmountCents)}
                     </td>
                   </tr>
@@ -337,7 +338,7 @@ export function AccountsClient({
 
       {archivedAccounts.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
             Cuentas archivadas ({archivedAccounts.length})
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -351,7 +352,7 @@ export function AccountsClient({
                     toggleArchiveAccountAction(acc.id, false)
                   )
                 }
-                className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+                className="min-h-[44px] rounded-xl bg-surface-1 px-3.5 text-xs text-text-secondary ring-1 ring-border-subtle hover:text-text-primary touch-manipulation"
               >
                 Restaurar {acc.name}
               </button>
@@ -362,17 +363,22 @@ export function AccountsClient({
 
       {/* Modal crear / editar cuenta */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowForm(false);
+          }}
+        >
           <form
             onSubmit={handleSaveAccount}
-            className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5"
+            className="max-h-[90dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-3xl border border-border-subtle bg-surface-1 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:rounded-3xl sm:pb-5"
           >
-            <h3 className="text-base font-semibold text-zinc-100">
+            <h3 className="text-base font-bold text-text-primary">
               {editing ? "Editar cuenta" : "Nueva cuenta"}
             </h3>
 
             {error && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+              <div className="rounded-xl border border-semantic-expense/30 bg-semantic-expense/10 p-2.5 text-xs text-semantic-expense">
                 {error}
               </div>
             )}
@@ -384,7 +390,7 @@ export function AccountsClient({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nombre (ej. BBVA Azul, Efectivo)"
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                className="h-11 w-full rounded-xl bg-surface-2 px-3.5 text-sm text-text-primary placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-accent-primary"
               />
 
               <select
@@ -392,7 +398,7 @@ export function AccountsClient({
                 onChange={(e) =>
                   setType(e.target.value as AccountWithBalance["type"])
                 }
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                className="h-11 w-full rounded-xl bg-surface-2 px-3.5 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
               >
                 <option value="debit">Débito</option>
                 <option value="cash">Efectivo</option>
@@ -401,7 +407,7 @@ export function AccountsClient({
               </select>
 
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">
+                <label className="mb-1 block text-xs text-text-secondary">
                   {type === "credit_card"
                     ? "Saldo deudor inicial (MXN)"
                     : "Saldo inicial (MXN)"}
@@ -411,14 +417,14 @@ export function AccountsClient({
                   inputMode="decimal"
                   value={initialBalance}
                   onChange={(e) => setInitialBalance(e.target.value)}
-                  className="tabular-nums w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                  className="tabular-nums h-11 w-full rounded-xl bg-surface-2 px-3.5 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
                 />
               </div>
 
               {type === "credit_card" && (
                 <>
                   <div>
-                    <label className="mb-1 block text-xs text-zinc-400">
+                    <label className="mb-1 block text-xs text-text-secondary">
                       Límite de crédito (MXN)
                     </label>
                     <input
@@ -427,12 +433,12 @@ export function AccountsClient({
                       value={creditLimit}
                       onChange={(e) => setCreditLimit(e.target.value)}
                       placeholder="30000"
-                      className="tabular-nums w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                      className="tabular-nums h-11 w-full rounded-xl bg-surface-2 px-3.5 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="mb-1 block text-xs text-zinc-400">
+                      <label className="mb-1 block text-xs text-text-secondary">
                         Día de corte (1-31)
                       </label>
                       <input
@@ -442,11 +448,11 @@ export function AccountsClient({
                         required
                         value={cutoffDay}
                         onChange={(e) => setCutoffDay(e.target.value)}
-                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                        className="tabular-nums h-11 w-full rounded-xl bg-surface-2 px-3.5 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs text-zinc-400">
+                      <label className="mb-1 block text-xs text-text-secondary">
                         Día límite pago (1-31)
                       </label>
                       <input
@@ -456,7 +462,7 @@ export function AccountsClient({
                         required
                         value={paymentDueDay}
                         onChange={(e) => setPaymentDueDay(e.target.value)}
-                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                        className="tabular-nums h-11 w-full rounded-xl bg-surface-2 px-3.5 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
                       />
                     </div>
                   </div>
@@ -464,7 +470,7 @@ export function AccountsClient({
               )}
 
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">
+                <label className="mb-1 block text-xs text-text-secondary">
                   Alias para Atajo iOS (opcional)
                 </label>
                 <input
@@ -472,16 +478,16 @@ export function AccountsClient({
                   value={shortcutAlias}
                   onChange={(e) => setShortcutAlias(e.target.value)}
                   placeholder="ej. BBVA Azul"
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+                  className="h-11 w-full rounded-xl bg-surface-2 px-3.5 text-sm text-text-primary placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-accent-primary"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-zinc-300">
+              <label className="flex min-h-[44px] items-center gap-2.5 text-xs text-text-primary">
                 <input
                   type="checkbox"
                   checked={isDefaultShortcut}
                   onChange={(e) => setIsDefaultShortcut(e.target.checked)}
-                  className="rounded border-zinc-700 bg-zinc-950 accent-emerald-500"
+                  className="h-4 w-4 rounded accent-accent-primary"
                 />
                 Usar como cuenta por defecto para Atajo iOS
               </label>
@@ -491,14 +497,14 @@ export function AccountsClient({
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="rounded-xl border border-zinc-700 px-4 py-2 text-xs font-medium text-zinc-300"
+                className="min-h-[44px] rounded-xl bg-surface-2 px-4 text-xs font-medium text-text-secondary"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+                className="min-h-[44px] rounded-xl bg-accent-primary px-5 text-xs font-bold text-black hover:brightness-110 disabled:opacity-50"
               >
                 {isPending ? "Guardando..." : "Guardar"}
               </button>
@@ -509,28 +515,33 @@ export function AccountsClient({
 
       {/* Modal pago de tarjeta */}
       {payingCard && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPayingCard(null);
+          }}
+        >
           <form
             onSubmit={handlePayCard}
-            className="w-full max-w-sm space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5"
+            className="w-full max-w-sm space-y-4 rounded-t-3xl border border-border-subtle bg-surface-1 p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:rounded-3xl sm:pb-5"
           >
-            <h3 className="text-base font-semibold text-zinc-100">
+            <h3 className="text-base font-bold text-text-primary">
               Pagar {payingCard.name}
             </h3>
             {error && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+              <div className="rounded-xl border border-semantic-expense/30 bg-semantic-expense/10 p-2.5 text-xs text-semantic-expense">
                 {error}
               </div>
             )}
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">
+                <label className="mb-1 block text-xs text-text-secondary">
                   Desde cuenta
                 </label>
                 <select
                   value={payFromAccountId}
                   onChange={(e) => setPayFromAccountId(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                  className="h-11 w-full rounded-xl bg-surface-2 px-3 text-sm text-text-primary"
                 >
                   {liquidAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -540,7 +551,7 @@ export function AccountsClient({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">
+                <label className="mb-1 block text-xs text-text-secondary">
                   Monto a pagar (MXN)
                 </label>
                 <input
@@ -549,17 +560,19 @@ export function AccountsClient({
                   required
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
-                  className="tabular-nums w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-semibold text-zinc-100"
+                  className="tabular-nums h-11 w-full rounded-xl bg-surface-2 px-3 text-sm font-bold text-text-primary"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Fecha</label>
+                <label className="mb-1 block text-xs text-text-secondary">
+                  Fecha
+                </label>
                 <input
                   type="date"
                   required
                   value={payDate}
                   onChange={(e) => setPayDate(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                  className="h-11 w-full rounded-xl bg-surface-2 px-3 text-sm text-text-primary"
                 />
               </div>
             </div>
@@ -567,14 +580,14 @@ export function AccountsClient({
               <button
                 type="button"
                 onClick={() => setPayingCard(null)}
-                className="rounded-xl border border-zinc-700 px-4 py-2 text-xs text-zinc-300"
+                className="min-h-[44px] rounded-xl bg-surface-2 px-4 text-xs text-text-secondary"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950"
+                className="min-h-[44px] rounded-xl bg-accent-primary px-5 text-xs font-bold text-black"
               >
                 {isPending ? "Registrando..." : "Registrar pago"}
               </button>

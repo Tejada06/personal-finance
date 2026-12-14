@@ -81,21 +81,21 @@ export function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900/90 p-6 shadow-2xl">
+    <div className="w-full max-w-sm rounded-3xl bg-surface-1 p-6 ring-1 ring-border-subtle shadow-2xl">
       <div className="mb-6 flex flex-col items-center text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-primary/15 text-accent-primary ring-1 ring-accent-primary/30">
           <Wallet className="h-6 w-6" />
         </div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-100">
+        <h1 className="text-xl font-bold tracking-tight text-text-primary">
           Finanzas Personales
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="mt-1 text-sm text-text-secondary">
           Acceso privado a tu flujo de caja
         </p>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300">
+        <div className="mb-4 rounded-2xl border border-semantic-expense/30 bg-semantic-expense/10 px-3.5 py-2.5 text-sm text-semantic-expense">
           {error}
         </div>
       )}
@@ -104,12 +104,12 @@ export function LoginForm() {
         <div>
           <label
             htmlFor="password"
-            className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400"
+            className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-text-secondary"
           >
             Contraseña maestra
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
             <input
               id="password"
               type="password"
@@ -118,7 +118,7 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-3 pl-10 pr-4 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="h-12 w-full rounded-2xl bg-surface-2 pl-10 pr-4 text-sm text-text-primary placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-accent-primary"
             />
           </div>
         </div>
@@ -126,26 +126,28 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-50"
+          className="h-12 w-full rounded-2xl bg-accent-primary text-sm font-bold text-black transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 touch-manipulation"
         >
           {loading ? "Verificando..." : "Entrar"}
         </button>
       </form>
 
       <div className="my-5 flex items-center gap-3">
-        <div className="h-px flex-1 bg-zinc-800" />
-        <span className="text-xs text-zinc-500">o</span>
-        <div className="h-px flex-1 bg-zinc-800" />
+        <div className="h-px flex-1 bg-border-subtle" />
+        <span className="text-xs text-text-secondary">o</span>
+        <div className="h-px flex-1 bg-border-subtle" />
       </div>
 
       <button
         type="button"
         onClick={handlePasskeyLogin}
         disabled={passkeyLoading}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800/70 py-3 text-sm font-medium text-zinc-100 transition hover:bg-zinc-800 disabled:opacity-50"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-surface-2 text-sm font-semibold text-text-primary transition hover:bg-white/10 active:scale-[0.98] disabled:opacity-50 touch-manipulation"
       >
-        <Fingerprint className="h-4 w-4 text-emerald-400" />
-        {passkeyLoading ? "Esperando biometría..." : "Desbloquear con Face ID / Passkey"}
+        <Fingerprint className="h-4 w-4 text-accent-primary" />
+        {passkeyLoading
+          ? "Esperando biometría..."
+          : "Desbloquear con Face ID / Passkey"}
       </button>
     </div>
   );

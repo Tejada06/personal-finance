@@ -1,11 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -32,7 +27,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({
@@ -43,9 +38,9 @@ export default function RootLayout({
   return (
     <html
       lang="es-MX"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-zinc-950 text-zinc-100 selection:bg-emerald-500/30">
+      <body className="min-h-dvh bg-bg-canvas text-text-primary selection:bg-accent-primary/30">
         {children}
       </body>
     </html>

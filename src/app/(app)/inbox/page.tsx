@@ -1,3 +1,4 @@
+import { IosHeader } from "@/components/ios-header";
 import { InboxClient } from "@/components/inbox-client";
 import { getInboxData } from "@/lib/finance/queries";
 
@@ -8,14 +9,10 @@ export default async function InboxPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-          Bandeja de entrada
-        </h1>
-        <p className="text-sm text-zinc-400">
-          Revisa compras de Atajos iOS, convierte a MSI o confirma recurrentes
-        </p>
-      </header>
+      <IosHeader
+        title="Bandeja"
+        subtitle="Aprueba compras de Apple Pay o confirma recurrentes"
+      />
 
       <InboxClient
         needsReview={data.needsReview}

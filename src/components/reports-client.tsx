@@ -66,7 +66,6 @@ export function ReportsClient({
 
   return (
     <div className="space-y-6">
-      {/* Controles de mes y etiquetas */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <input
           type="month"
@@ -76,11 +75,11 @@ export function ReportsClient({
               navigateWithParams(e.target.value, selectedTags);
             }
           }}
-          className="rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+          className="h-11 rounded-xl bg-surface-1 px-3.5 text-sm text-text-primary ring-1 ring-border-subtle focus:outline-none focus:ring-accent-primary"
         />
 
         {allTags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="no-scrollbar flex flex-wrap items-center gap-1.5">
             {allTags.map((tag) => {
               const active = selectedTags.includes(tag.id);
               return (
@@ -88,10 +87,10 @@ export function ReportsClient({
                   key={tag.id}
                   type="button"
                   onClick={() => toggleTag(tag.id)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  className={`min-h-[44px] rounded-full px-3.5 text-xs font-medium transition touch-manipulation ${
                     active
-                      ? "border-emerald-500 bg-emerald-500/20 text-emerald-300"
-                      : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                      ? "bg-accent-primary text-black"
+                      : "bg-surface-1 text-text-secondary ring-1 ring-border-subtle hover:text-text-primary"
                   }`}
                 >
                   #{tag.name}
@@ -104,23 +103,23 @@ export function ReportsClient({
 
       {/* KPIs mensuales */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-          <div className="text-xs text-zinc-400">Ingresos del mes</div>
-          <div className="tabular-nums mt-1 text-2xl font-bold text-emerald-400">
+        <div className="rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle">
+          <div className="text-xs text-text-secondary">Ingresos del mes</div>
+          <div className="tabular-nums mt-1 text-2xl font-bold text-semantic-income">
             {formatCentsMxn(totalIncomeCents)}
           </div>
         </div>
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-          <div className="text-xs text-zinc-400">Gastos del mes</div>
-          <div className="tabular-nums mt-1 text-2xl font-bold text-rose-400">
+        <div className="rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle">
+          <div className="text-xs text-text-secondary">Gastos del mes</div>
+          <div className="tabular-nums mt-1 text-2xl font-bold text-semantic-expense">
             {formatCentsMxn(totalExpenseCents)}
           </div>
         </div>
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-          <div className="text-xs text-zinc-400">Flujo neto</div>
+        <div className="rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle">
+          <div className="text-xs text-text-secondary">Flujo neto</div>
           <div
             className={`tabular-nums mt-1 text-2xl font-bold ${
-              netCents >= 0 ? "text-zinc-100" : "text-rose-400"
+              netCents >= 0 ? "text-text-primary" : "text-semantic-expense"
             }`}
           >
             {formatCentsMxn(netCents)}
@@ -129,39 +128,49 @@ export function ReportsClient({
       </section>
 
       {/* Gráfica comparativa 6 meses */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-        <h2 className="mb-4 text-sm font-semibold text-zinc-200">
+      <section className="rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle">
+        <h2 className="mb-4 text-sm font-semibold text-text-primary">
           Ingresos vs. Gastos (últimos 6 meses)
         </h2>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={monthlyTrend}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
-              <XAxis dataKey="month" stroke="#71717a" fontSize={12} />
-              <YAxis stroke="#71717a" fontSize={12} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+              <XAxis dataKey="month" stroke="#a1a1aa" fontSize={12} />
+              <YAxis stroke="#a1a1aa" fontSize={12} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#18181b",
-                  borderColor: "#27272a",
+                  backgroundColor: "#121214",
+                  borderColor: "rgba(255,255,255,0.08)",
                   borderRadius: "12px",
-                  color: "#f4f4f5",
+                  color: "#ffffff",
                   fontSize: "12px",
                 }}
               />
-              <Bar dataKey="income" name="Ingresos" fill="#10b981" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="expense" name="Gastos" fill="#f43f5e" radius={[6, 6, 0, 0]} />
+              <Bar
+                dataKey="income"
+                name="Ingresos"
+                fill="#34d399"
+                radius={[6, 6, 0, 0]}
+              />
+              <Bar
+                dataKey="expense"
+                name="Gastos"
+                fill="#f87171"
+                radius={[6, 6, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </section>
 
       {/* Desglose por categoría */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
-        <h2 className="mb-4 text-sm font-semibold text-zinc-200">
+      <section className="rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle">
+        <h2 className="mb-4 text-sm font-semibold text-text-primary">
           Gastos por categoría
         </h2>
         {expenseBreakdown.length === 0 ? (
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-text-secondary">
             No hay gastos registrados en este periodo.
           </p>
         ) : (
@@ -172,20 +181,20 @@ export function ReportsClient({
                   ? Math.round((item.amountCents / totalExpenseCents) * 100)
                   : 0;
               return (
-                <div key={item.categoryId} className="space-y-1">
+                <div key={item.categoryId} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 font-medium text-zinc-200">
+                    <span className="flex items-center gap-2 font-medium text-text-primary">
                       <span
                         className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: item.color }}
                       />
                       {item.name}
                     </span>
-                    <span className="tabular-nums text-zinc-300">
+                    <span className="tabular-nums text-text-secondary">
                       {formatCentsMxn(item.amountCents)} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -203,25 +212,28 @@ export function ReportsClient({
 
       {/* Movimientos del periodo */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
           Movimientos del periodo ({transactions.length})
         </h2>
         {transactions.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
+          <div className="rounded-2xl bg-surface-1 p-6 text-center text-sm text-text-secondary ring-1 ring-border-subtle">
             Sin movimientos para los filtros seleccionados.
           </div>
         ) : (
-          <div className="divide-y divide-zinc-800/70 rounded-2xl border border-zinc-800 bg-zinc-900/50">
+          <div className="divide-y divide-border-subtle rounded-2xl bg-surface-1 ring-1 ring-border-subtle">
             {transactions.map((tx) => (
               <div
                 key={tx.id}
-                className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm"
               >
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-zinc-100">
-                    {tx.merchantName || tx.description || tx.categoryName || "Movimiento"}
+                  <div className="truncate font-medium text-text-primary">
+                    {tx.merchantName ||
+                      tx.description ||
+                      tx.categoryName ||
+                      "Movimiento"}
                   </div>
-                  <div className="text-xs text-zinc-400">
+                  <div className="text-xs text-text-secondary">
                     {tx.transactionDate} · {tx.accountName}
                     {tx.categoryName ? ` · ${tx.categoryName}` : ""}
                   </div>
@@ -229,10 +241,10 @@ export function ReportsClient({
                 <div
                   className={`tabular-nums shrink-0 font-semibold ${
                     tx.type === "income"
-                      ? "text-emerald-400"
+                      ? "text-semantic-income"
                       : tx.type === "expense"
-                        ? "text-zinc-100"
-                        : "text-sky-400"
+                        ? "text-text-primary"
+                        : "text-text-secondary"
                   }`}
                 >
                   {tx.type === "income" ? "+" : tx.type === "expense" ? "-" : ""}

@@ -1,4 +1,5 @@
 import { AccountsClient } from "@/components/accounts-client";
+import { IosHeader } from "@/components/ios-header";
 import { getTodayMexicoCity } from "@/lib/finance/credit-card";
 import {
   getAccountsWithBalances,
@@ -15,14 +16,10 @@ export default async function AccountsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-          Cuentas y tarjetas
-        </h1>
-        <p className="text-sm text-zinc-400">
-          Saldos dinámicos, ciclos de corte, pagos y MSI activos
-        </p>
-      </header>
+      <IosHeader
+        title="Cuentas"
+        subtitle="Saldos, ciclos de corte, pagos y MSI activos"
+      />
 
       <AccountsClient
         accounts={accounts}

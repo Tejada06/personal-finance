@@ -1,3 +1,4 @@
+import { IosHeader } from "@/components/ios-header";
 import { SettingsClient } from "@/components/settings-client";
 import { getTodayMexicoCity } from "@/lib/finance/credit-card";
 import { getSettingsData } from "@/lib/finance/queries";
@@ -9,14 +10,11 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-          Ajustes
-        </h1>
-        <p className="text-sm text-zinc-400">
-          Categorías, plantillas recurrentes, Passkeys, Atajo iOS y respaldos
-        </p>
-      </header>
+      <IosHeader
+        title="Ajustes"
+        subtitle="Categorías, recurrentes, Passkeys, Atajo iOS y respaldos"
+        hideSettingsButton
+      />
 
       <SettingsClient
         categories={data.categories}

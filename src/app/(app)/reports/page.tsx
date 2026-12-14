@@ -1,3 +1,4 @@
+import { IosHeader } from "@/components/ios-header";
 import { ReportsClient } from "@/components/reports-client";
 import { getTodayMexicoCity } from "@/lib/finance/credit-card";
 import { getMonthlyReportData } from "@/lib/finance/queries";
@@ -17,21 +18,20 @@ export default async function ReportsPage({
       : defaultMonth;
 
   const selectedTags = params.tags
-    ? params.tags.split(",").map((s) => s.trim()).filter(Boolean)
+    ? params.tags
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
     : [];
 
   const data = await getMonthlyReportData(yearMonth, selectedTags);
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-          Reportes
-        </h1>
-        <p className="text-sm text-zinc-400">
-          Ingresos vs. gastos reales, categorías y etiquetas (excluye transferencias)
-        </p>
-      </header>
+      <IosHeader
+        title="Reportes"
+        subtitle="Ingresos vs. gastos reales (excluye transferencias)"
+      />
 
       <ReportsClient
         yearMonth={data.yearMonth}

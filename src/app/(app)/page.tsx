@@ -4,10 +4,9 @@ import {
   ArrowDownLeft,
   ArrowRightLeft,
   ArrowUpRight,
-  CreditCard,
-  Inbox,
-  Wallet,
+  ChevronRight,
 } from "lucide-react";
+import { IosHeader } from "@/components/ios-header";
 import { formatCentsMxn } from "@/lib/finance/money";
 import { getDashboardData } from "@/lib/finance/queries";
 
@@ -16,99 +15,106 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const data = await getDashboardData();
   const totalInbox = data.needsReviewCount + data.pendingConfirmationCount;
+  const totalPaymentDueCents = data.creditCards.reduce(
+    (sum, card) => sum + (card.paymentDueCents ?? 0),
+    0
+  );
 
   return (
     <div className="space-y-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-            Resumen
-          </h1>
-          <p className="text-sm text-zinc-400">
-            Flujo de caja real y tarjetas de crédito
-          </p>
+      <IosHeader title="Resumen" />
+
+      {/* Hero limpio: Disponible real */}
+      <section className="pt-1">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-text-secondary">
+          Disponible real
+        </p>
+        <div className="tabular-nums mt-1 text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
+          {formatCentsMxn(data.totalLiquidCents)}
         </div>
-        {totalInbox > 0 && (
-          <Link
-            href="/inbox"
-            className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+        <p className="mt-1.5 text-xs text-text-secondary">
+          {data.liquidAccounts.length} cuenta(s) activas de débito, efectivo y
+          ahorro
+        </p>
+      </section>
+
+      {/* Fila compacta de métricas de crédito */}
+      <section className="grid grid-cols-2 gap-3">
+        <div className="rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle">
+          <div className="text-[11px] font-medium text-text-secondary">
+            Pago próximo
+          </div>
+          <div
+            className={`tabular-nums mt-1 text-xl font-bold tracking-tight ${
+              totalPaymentDueCents > 0
+                ? "text-semantic-warning"
+                : "text-text-primary"
+            }`}
           >
-            <Inbox className="h-4 w-4" />
-            <span>{totalInbox} por atender</span>
-          </Link>
-        )}
-      </header>
-
-      {/* KPIs principales */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-zinc-400">
-            <span>Disponible total</span>
-            <Wallet className="h-4 w-4 text-emerald-400" />
+            {formatCentsMxn(totalPaymentDueCents)}
           </div>
-          <div className="tabular-nums mt-2 text-3xl font-bold tracking-tight text-zinc-100">
-            {formatCentsMxn(data.totalLiquidCents)}
+          <div className="mt-0.5 text-[11px] text-text-secondary">
+            Para no gen. intereses
           </div>
-          <p className="mt-1 text-xs text-zinc-500">
-            {data.liquidAccounts.length} cuenta(s) de débito, efectivo y ahorro
-          </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-zinc-400">
-            <span>Deuda total en tarjetas</span>
-            <CreditCard className="h-4 w-4 text-rose-400" />
+        <div className="rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle">
+          <div className="text-[11px] font-medium text-text-secondary">
+            Deuda total
           </div>
-          <div className="tabular-nums mt-2 text-3xl font-bold tracking-tight text-zinc-100">
+          <div className="tabular-nums mt-1 text-xl font-bold tracking-tight text-text-primary">
             {formatCentsMxn(data.totalCreditDebtCents)}
           </div>
-          <p className="mt-1 text-xs text-zinc-500">
-            Incluye saldo del ciclo actual + MSI futuros
-          </p>
+          <div className="mt-0.5 text-[11px] text-text-secondary">
+            Ciclo actual + MSI
+          </div>
         </div>
       </section>
 
-      {/* Alerta de bandeja si hay pendientes */}
+      {/* Banner condicional de pendientes */}
       {totalInbox > 0 && (
         <Link
           href="/inbox"
-          className="flex items-center justify-between rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 transition hover:bg-amber-500/15"
+          className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-semantic-warning/25 bg-semantic-warning/10 px-4 py-3 transition active:scale-[0.99] touch-manipulation"
         >
           <div className="flex items-center gap-3">
-            <AlertCircle className="h-5 w-5 shrink-0 text-amber-400" />
+            <AlertCircle className="h-5 w-5 shrink-0 text-semantic-warning" />
             <div>
-              <div className="text-sm font-semibold text-amber-200">
-                Tienes movimientos pendientes en tu bandeja
+              <div className="text-sm font-semibold text-text-primary">
+                {totalInbox}{" "}
+                {totalInbox === 1
+                  ? "movimiento pendiente"
+                  : "movimientos pendientes"}
               </div>
-              <div className="text-xs text-amber-300/80">
-                {data.needsReviewCount} por revisar (Atajo iOS) ·{" "}
-                {data.pendingConfirmationCount} recurrentes por confirmar
+              <div className="text-xs text-text-secondary">
+                {data.needsReviewCount} por revisar ·{" "}
+                {data.pendingConfirmationCount} recurrentes
               </div>
             </div>
           </div>
-          <span className="text-xs font-semibold text-amber-300">Ir →</span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-semantic-warning" />
         </Link>
       )}
 
       {/* Tarjetas de crédito */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
             Tarjetas de crédito
           </h2>
           <Link
             href="/accounts"
-            className="text-xs font-medium text-emerald-400 hover:text-emerald-300"
+            className="flex min-h-[44px] items-center text-xs font-medium text-accent-primary"
           >
-            Administrar
+            Ver todas
           </Link>
         </div>
 
         {data.creditCards.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
-            No tienes tarjetas de crédito registradas.{" "}
-            <Link href="/accounts" className="text-emerald-400 underline">
-              Agregar una
+          <div className="rounded-2xl bg-surface-1 p-5 text-center text-sm text-text-secondary ring-1 ring-border-subtle">
+            Sin tarjetas registradas.{" "}
+            <Link href="/accounts" className="text-accent-primary underline">
+              Agregar tarjeta
             </Link>
           </div>
         ) : (
@@ -123,23 +129,23 @@ export default async function DashboardPage() {
               return (
                 <div
                   key={card.id}
-                  className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4"
+                  className="rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle"
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="font-semibold text-zinc-100">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-text-primary">
                         {card.name}
                       </div>
-                      <div className="text-xs text-zinc-400">
-                        Corte: {card.currentCycleDate ?? "—"} · Límite pago:{" "}
+                      <div className="mt-0.5 text-xs text-text-secondary">
+                        Corte {card.currentCycleDate ?? "—"} · Pago{" "}
                         {card.paymentDueDate ?? "—"}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-[11px] text-zinc-400">
-                        Para no generar intereses
+                    <div className="text-right shrink-0">
+                      <div className="text-[11px] text-text-secondary">
+                        Ciclo
                       </div>
-                      <div className="tabular-nums text-base font-bold text-amber-300">
+                      <div className="tabular-nums text-base font-bold text-semantic-warning">
                         {formatCentsMxn(card.paymentDueCents ?? 0)}
                       </div>
                     </div>
@@ -147,7 +153,7 @@ export default async function DashboardPage() {
 
                   {limit > 0 && (
                     <div className="mt-3">
-                      <div className="mb-1 flex justify-between text-[11px] text-zinc-400">
+                      <div className="mb-1.5 flex justify-between text-[11px] text-text-secondary">
                         <span className="tabular-nums">
                           Deuda: {formatCentsMxn(card.balanceCents)}
                         </span>
@@ -155,14 +161,14 @@ export default async function DashboardPage() {
                           Disp: {formatCentsMxn(card.availableCreditCents ?? 0)}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
                         <div
                           className={`h-full rounded-full ${
                             usagePct > 80
-                              ? "bg-rose-500"
+                              ? "bg-semantic-expense"
                               : usagePct > 50
-                                ? "bg-amber-500"
-                                : "bg-emerald-500"
+                                ? "bg-semantic-warning"
+                                : "bg-accent-primary"
                           }`}
                           style={{ width: `${usagePct}%` }}
                         />
@@ -178,18 +184,20 @@ export default async function DashboardPage() {
 
       {/* Cuentas líquidas */}
       {data.liquidAccounts.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+        <section className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
             Cuentas líquidas
           </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3">
             {data.liquidAccounts.map((acc) => (
               <div
                 key={acc.id}
-                className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4"
+                className="min-w-[160px] shrink-0 rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle"
               >
-                <div className="text-xs text-zinc-400">{acc.name}</div>
-                <div className="tabular-nums mt-1 text-lg font-bold text-zinc-100">
+                <div className="truncate text-xs text-text-secondary">
+                  {acc.name}
+                </div>
+                <div className="tabular-nums mt-1 text-lg font-bold text-text-primary">
                   {formatCentsMxn(acc.balanceCents)}
                 </div>
               </div>
@@ -200,16 +208,16 @@ export default async function DashboardPage() {
 
       {/* Últimos movimientos */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
           Últimos movimientos
         </h2>
         {data.recentTransactions.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-800 p-8 text-center text-sm text-zinc-500">
-            Aún no hay movimientos. Toca el botón <strong>+</strong> para
-            capturar el primero.
+          <div className="rounded-2xl bg-surface-1 p-8 text-center text-sm text-text-secondary ring-1 ring-border-subtle">
+            Aún no hay movimientos. Toca <strong>+</strong> abajo para capturar
+            el primero.
           </div>
         ) : (
-          <div className="divide-y divide-zinc-800/80 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/50">
+          <div className="divide-y divide-border-subtle overflow-hidden rounded-2xl bg-surface-1 ring-1 ring-border-subtle">
             {data.recentTransactions.map((tx) => {
               const isIncome = tx.type === "income";
               const isTransfer =
@@ -217,16 +225,16 @@ export default async function DashboardPage() {
               return (
                 <div
                   key={tx.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3"
+                  className="flex items-center justify-between gap-3 px-4 py-3.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                         isIncome
-                          ? "bg-emerald-500/15 text-emerald-400"
+                          ? "bg-semantic-income/15 text-semantic-income"
                           : isTransfer
-                            ? "bg-sky-500/15 text-sky-400"
-                            : "bg-zinc-800 text-zinc-300"
+                            ? "bg-white/10 text-text-primary"
+                            : "bg-surface-2 text-text-secondary"
                       }`}
                     >
                       {isIncome ? (
@@ -238,7 +246,7 @@ export default async function DashboardPage() {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 truncate text-sm font-medium text-zinc-100">
+                      <div className="flex items-center gap-2 truncate text-sm font-medium text-text-primary">
                         <span className="truncate">
                           {tx.merchantName ||
                             tx.description ||
@@ -246,12 +254,12 @@ export default async function DashboardPage() {
                             "Movimiento"}
                         </span>
                         {tx.status === "needs_review" && (
-                          <span className="shrink-0 rounded-md bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                          <span className="shrink-0 rounded-md bg-semantic-warning/20 px-1.5 py-0.5 text-[10px] font-semibold text-semantic-warning">
                             Revisar
                           </span>
                         )}
                       </div>
-                      <div className="truncate text-xs text-zinc-400">
+                      <div className="truncate text-xs text-text-secondary">
                         {tx.transactionDate} · {tx.accountName}
                         {tx.transferAccountName
                           ? ` → ${tx.transferAccountName}`
@@ -261,21 +269,21 @@ export default async function DashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="shrink-0 text-right">
                     <div
                       className={`tabular-nums text-sm font-semibold ${
                         isIncome
-                          ? "text-emerald-400"
+                          ? "text-semantic-income"
                           : isTransfer
-                            ? "text-sky-400"
-                            : "text-zinc-100"
+                            ? "text-text-secondary"
+                            : "text-text-primary"
                       }`}
                     >
                       {isIncome ? "+" : isTransfer ? "" : "-"}
                       {formatCentsMxn(tx.amountCents)}
                     </div>
                     {tx.originalAmount && tx.originalCurrency && (
-                      <div className="tabular-nums text-[11px] text-zinc-500">
+                      <div className="tabular-nums text-[11px] text-text-secondary">
                         {tx.originalAmount} {tx.originalCurrency}
                       </div>
                     )}

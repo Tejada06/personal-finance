@@ -10,7 +10,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-zinc-950 px-4 py-8">
+    <main className="flex min-h-dvh items-center justify-center bg-bg-canvas px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
       <LoginForm />
     </main>
   );

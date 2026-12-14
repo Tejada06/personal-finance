@@ -4,8 +4,8 @@
   "description": "Control de flujo de caja real, tarjetas de crédito y MSI en MXN.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "orientation": "portrait-primary",
   "icons": [
     {

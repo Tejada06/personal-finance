@@ -51,20 +51,18 @@ export function SettingsClient({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Passkey
   const [deviceName, setDeviceName] = useState("Mi iPhone");
   const [registeringPasskey, setRegisteringPasskey] = useState(false);
 
-  // Nueva categoría
   const [catName, setCatName] = useState("");
   const [catType, setCatType] = useState<"expense" | "income">("expense");
   const [catColor, setCatColor] = useState("#10b981");
 
-  // Nueva plantilla recurrente
   const [recDesc, setRecDesc] = useState("");
   const [recAmount, setRecAmount] = useState("");
   const [recType, setRecType] = useState<"expense" | "income">("expense");
-  const [recFreq, setRecFreq] = useState<RecurringTemplate["frequency"]>("monthly");
+  const [recFreq, setRecFreq] =
+    useState<RecurringTemplate["frequency"]>("monthly");
   const [recNextDate, setRecNextDate] = useState(todayStr);
   const [recAccountId, setRecAccountId] = useState(accounts[0]?.id ?? "");
   const [recCategoryId, setRecCategoryId] = useState(
@@ -130,8 +128,8 @@ export function SettingsClient({
     e.preventDefault();
     setErrorMsg(null);
     const fallbackCat =
-      categories.find((c) => c.id === recCategoryId && c.type === recType)?.id ??
-      categories.find((c) => c.type === recType)?.id;
+      categories.find((c) => c.id === recCategoryId && c.type === recType)
+        ?.id ?? categories.find((c) => c.type === recType)?.id;
 
     if (!recAccountId || !fallbackCat) {
       setErrorMsg("Selecciona una cuenta y una categoría válidas.");
@@ -166,39 +164,39 @@ export function SettingsClient({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {statusMsg && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+        <div className="rounded-2xl border border-semantic-income/30 bg-semantic-income/10 px-4 py-3 text-sm text-semantic-income">
           {statusMsg}
         </div>
       )}
       {errorMsg && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-2xl border border-semantic-expense/30 bg-semantic-expense/10 px-4 py-3 text-sm text-semantic-expense">
           {errorMsg}
         </div>
       )}
 
       {/* Respaldos manuales */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-100">
-          <Download className="h-4 w-4 text-emerald-400" />
+      <section className="rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+          <Download className="h-4 w-4 text-accent-primary" />
           Respaldos y exportación
         </h2>
-        <p className="mt-1 text-xs text-zinc-400">
+        <p className="mt-1 text-xs text-text-secondary">
           Descarga tus movimientos en CSV para hojas de cálculo o un respaldo
           íntegro en JSON de todas tus tablas.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a
             href="/api/export?format=csv"
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent-primary px-4 text-xs font-bold text-black transition hover:brightness-110 touch-manipulation"
           >
             <Download className="h-3.5 w-3.5" />
             Exportar CSV
           </a>
           <a
             href="/api/export?format=json"
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-xs font-semibold text-zinc-100 transition hover:bg-zinc-700"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-surface-2 px-4 text-xs font-semibold text-text-primary transition hover:bg-white/10 touch-manipulation"
           >
             <Download className="h-3.5 w-3.5" />
             Respaldo JSON completo
@@ -206,13 +204,13 @@ export function SettingsClient({
         </div>
       </section>
 
-      {/* Seguridad: Passkeys (Face ID / Touch ID) */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-100">
-          <Fingerprint className="h-4 w-4 text-emerald-400" />
+      {/* Seguridad: Passkeys */}
+      <section className="rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+          <Fingerprint className="h-4 w-4 text-accent-primary" />
           Passkeys (Face ID / Touch ID)
         </h2>
-        <p className="mt-1 text-xs text-zinc-400">
+        <p className="mt-1 text-xs text-text-secondary">
           Registra este dispositivo para desbloquear la app sin escribir tu
           contraseña maestra.
         </p>
@@ -223,13 +221,13 @@ export function SettingsClient({
             value={deviceName}
             onChange={(e) => setDeviceName(e.target.value)}
             placeholder="Nombre del dispositivo"
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary"
           />
           <button
             type="button"
             disabled={registeringPasskey}
             onClick={handleRegisterPasskey}
-            className="flex items-center gap-1.5 rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-zinc-200 disabled:opacity-50"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-bold text-black hover:bg-white/90 disabled:opacity-50 touch-manipulation"
           >
             <Plus className="h-3.5 w-3.5" />
             {registeringPasskey ? "Registrando..." : "Registrar Passkey"}
@@ -237,17 +235,17 @@ export function SettingsClient({
         </div>
 
         {passkeys.length > 0 && (
-          <div className="mt-4 divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-950/60">
+          <div className="mt-4 divide-y divide-border-subtle rounded-xl bg-surface-2">
             {passkeys.map((pk) => (
               <div
                 key={pk.id}
-                className="flex items-center justify-between px-3 py-2.5 text-xs"
+                className="flex items-center justify-between px-3.5 py-2.5 text-xs"
               >
                 <div>
-                  <div className="font-medium text-zinc-200">
+                  <div className="font-medium text-text-primary">
                     {pk.deviceName}
                   </div>
-                  <div className="text-[11px] text-zinc-500">
+                  <div className="text-[11px] text-text-secondary">
                     Registrada el{" "}
                     {new Date(pk.createdAt).toLocaleDateString("es-MX")}
                   </div>
@@ -257,7 +255,7 @@ export function SettingsClient({
                   onClick={() =>
                     startTransition(() => deletePasskeyAction(pk.id))
                   }
-                  className="text-zinc-500 hover:text-rose-400"
+                  className="flex h-11 w-11 items-center justify-center text-text-secondary hover:text-semantic-expense"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -268,16 +266,16 @@ export function SettingsClient({
       </section>
 
       {/* Atajo de iOS */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-100">
-          <Smartphone className="h-4 w-4 text-emerald-400" />
+      <section className="rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+          <Smartphone className="h-4 w-4 text-accent-primary" />
           Integración Atajo de iOS (Apple Pay)
         </h2>
-        <p className="mt-1 text-xs text-zinc-400">
+        <p className="mt-1 text-xs text-text-secondary">
           Configura una automatización en la app Atajos de iOS al pagar con
           Apple Pay o Botón de Acción enviando un <code>POST</code> JSON:
         </p>
-        <pre className="mt-3 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-[11px] text-zinc-300">
+        <pre className="mt-3 overflow-x-auto rounded-xl bg-surface-2 p-3 text-[11px] text-text-primary">
 {`POST https://TU-DOMINIO/api/webhooks/ios-shortcut
 Authorization: Bearer <IOS_SHORTCUT_TOKEN>
 Content-Type: application/json
@@ -291,9 +289,9 @@ Content-Type: application/json
       </section>
 
       {/* Plantillas recurrentes */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-100">
-          <RefreshCw className="h-4 w-4 text-emerald-400" />
+      <section className="rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+          <RefreshCw className="h-4 w-4 text-accent-primary" />
           Movimientos recurrentes
         </h2>
         <form
@@ -306,7 +304,7 @@ Content-Type: application/json
             value={recDesc}
             onChange={(e) => setRecDesc(e.target.value)}
             placeholder="Descripción (ej. Renta, Spotify)"
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary placeholder:text-zinc-600"
           />
           <input
             type="text"
@@ -315,14 +313,14 @@ Content-Type: application/json
             value={recAmount}
             onChange={(e) => setRecAmount(e.target.value)}
             placeholder="Monto estimado (MXN)"
-            className="tabular-nums rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="tabular-nums h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary placeholder:text-zinc-600"
           />
           <select
             value={recType}
             onChange={(e) =>
               setRecType(e.target.value as "expense" | "income")
             }
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary"
           >
             <option value="expense">Gasto</option>
             <option value="income">Ingreso</option>
@@ -330,7 +328,7 @@ Content-Type: application/json
           <select
             value={recAccountId}
             onChange={(e) => setRecAccountId(e.target.value)}
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary"
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
@@ -341,7 +339,7 @@ Content-Type: application/json
           <select
             value={recCategoryId}
             onChange={(e) => setRecCategoryId(e.target.value)}
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary"
           >
             {categories
               .filter((c) => c.type === recType)
@@ -356,7 +354,7 @@ Content-Type: application/json
             onChange={(e) =>
               setRecFreq(e.target.value as RecurringTemplate["frequency"])
             }
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary"
           >
             <option value="weekly">Semanal</option>
             <option value="biweekly">Quincenal</option>
@@ -368,32 +366,32 @@ Content-Type: application/json
             required
             value={recNextDate}
             onChange={(e) => setRecNextDate(e.target.value)}
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary"
           />
           <button
             type="submit"
             disabled={isPending || accounts.length === 0}
-            className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 sm:col-span-2"
+            className="min-h-[44px] rounded-xl bg-accent-primary px-4 text-xs font-bold text-black hover:brightness-110 disabled:opacity-50 sm:col-span-2 touch-manipulation"
           >
             Agregar plantilla recurrente
           </button>
         </form>
 
         {recurringTemplates.length > 0 && (
-          <div className="mt-4 divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-950/60">
+          <div className="mt-4 divide-y divide-border-subtle rounded-xl bg-surface-2">
             {recurringTemplates.map((tpl) => (
               <div
                 key={tpl.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
               >
                 <div>
-                  <div className="font-medium text-zinc-200">
+                  <div className="font-medium text-text-primary">
                     {tpl.description} ·{" "}
                     <span className="tabular-nums">
                       {formatCentsMxn(tpl.estimatedAmountCents)}
                     </span>
                   </div>
-                  <div className="text-[11px] text-zinc-500">
+                  <div className="text-[11px] text-text-secondary">
                     {FREQ_LABELS[tpl.frequency]} · Próxima: {tpl.nextDueDate}
                   </div>
                 </div>
@@ -405,10 +403,10 @@ Content-Type: application/json
                         toggleRecurringTemplateAction(tpl.id, !tpl.isActive)
                       )
                     }
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium ${
+                    className={`min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold ${
                       tpl.isActive
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-zinc-800 text-zinc-400"
+                        ? "bg-accent-primary/15 text-accent-primary"
+                        : "bg-black/40 text-text-secondary"
                     }`}
                   >
                     {tpl.isActive ? "Activa" : "Pausada"}
@@ -416,9 +414,11 @@ Content-Type: application/json
                   <button
                     type="button"
                     onClick={() =>
-                      startTransition(() => deleteRecurringTemplateAction(tpl.id))
+                      startTransition(() =>
+                        deleteRecurringTemplateAction(tpl.id)
+                      )
                     }
-                    className="text-zinc-500 hover:text-rose-400"
+                    className="flex h-11 w-11 items-center justify-center text-text-secondary hover:text-semantic-expense"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -430,9 +430,9 @@ Content-Type: application/json
       </section>
 
       {/* Categorías */}
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-100">
-          <Tag className="h-4 w-4 text-emerald-400" />
+      <section className="rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
+          <Tag className="h-4 w-4 text-accent-primary" />
           Categorías
         </h2>
 
@@ -446,14 +446,14 @@ Content-Type: application/json
             value={catName}
             onChange={(e) => setCatName(e.target.value)}
             placeholder="Nueva categoría"
-            className="flex-1 min-w-[150px] rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 flex-1 min-w-[150px] rounded-xl bg-surface-2 px-3 text-xs text-text-primary placeholder:text-zinc-600"
           />
           <select
             value={catType}
             onChange={(e) =>
               setCatType(e.target.value as "expense" | "income")
             }
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+            className="h-11 rounded-xl bg-surface-2 px-3 text-xs text-text-primary"
           >
             <option value="expense">Gasto</option>
             <option value="income">Ingreso</option>
@@ -462,12 +462,12 @@ Content-Type: application/json
             type="color"
             value={catColor}
             onChange={(e) => setCatColor(e.target.value)}
-            className="h-8 w-10 cursor-pointer rounded-lg border border-zinc-800 bg-zinc-950 p-0.5"
+            className="h-11 w-11 cursor-pointer rounded-xl bg-surface-2 p-1"
           />
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
+            className="min-h-[44px] rounded-xl bg-white px-4 text-xs font-bold text-black hover:bg-white/90"
           >
             Agregar
           </button>
@@ -477,14 +477,14 @@ Content-Type: application/json
           {categories.map((c) => (
             <div
               key={c.id}
-              className="flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-3 py-1 text-xs"
+              className="flex min-h-[36px] items-center gap-2 rounded-full bg-surface-2 px-3 text-xs"
             >
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: c.color }}
               />
-              <span className="text-zinc-200">{c.name}</span>
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-text-primary">{c.name}</span>
+              <span className="text-[10px] text-text-secondary">
                 {c.type === "income" ? "Ing" : "Gas"}
               </span>
               <button
@@ -492,7 +492,8 @@ Content-Type: application/json
                 onClick={() =>
                   startTransition(() => deleteCategoryAction(c.id))
                 }
-                className="text-zinc-500 hover:text-rose-400"
+                aria-label={`Eliminar ${c.name}`}
+                className="ml-0.5 text-text-secondary hover:text-semantic-expense"
               >
                 ×
               </button>
@@ -501,12 +502,12 @@ Content-Type: application/json
         </div>
       </section>
 
-      {/* Cerrar sesión (útil en móvil) */}
-      <div className="md:hidden">
+      {/* Cerrar sesión en móvil */}
+      <div className="lg:hidden">
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 py-3 text-xs font-medium text-zinc-400"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-surface-1 text-xs font-semibold text-text-secondary ring-1 ring-border-subtle hover:text-text-primary touch-manipulation"
         >
           <LogOut className="h-4 w-4" />
           Cerrar sesión
