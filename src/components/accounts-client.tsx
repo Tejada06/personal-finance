@@ -154,12 +154,15 @@ export function AccountsClient({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-end">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
+          Cuentas activas ({activeAccounts.length})
+        </h2>
         <button
           type="button"
           onClick={openNewForm}
-          className="flex min-h-[44px] items-center gap-2 rounded-xl bg-accent-primary px-4 text-xs font-bold text-black transition hover:brightness-110 active:scale-[0.98] touch-manipulation"
+          className="flex min-h-[40px] items-center gap-1.5 rounded-xl bg-accent-primary px-3.5 text-xs font-bold text-black transition hover:brightness-110 active:scale-[0.98] touch-manipulation"
         >
           <Plus className="h-4 w-4 stroke-[2.5]" />
           Nueva cuenta
@@ -172,19 +175,19 @@ export function AccountsClient({
           tarjeta de crédito.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {activeAccounts.map((acc) => {
             const isCard = acc.type === "credit_card";
             return (
               <div
                 key={acc.id}
-                className="flex flex-col justify-between rounded-2xl bg-surface-1 p-5 ring-1 ring-border-subtle"
+                className="flex flex-col justify-between rounded-2xl bg-surface-1 p-4 ring-1 ring-border-subtle"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                           isCard
                             ? "bg-semantic-expense/15 text-semantic-expense"
                             : "bg-accent-primary/15 text-accent-primary"
@@ -196,27 +199,27 @@ export function AccountsClient({
                           <Wallet className="h-4 w-4" />
                         )}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 font-semibold text-text-primary">
-                          {acc.name}
+                          <span className="truncate">{acc.name}</span>
                           {acc.isDefaultShortcut && (
                             <span
                               title="Cuenta por defecto para Atajos iOS"
-                              className="inline-flex items-center gap-1 rounded-full bg-semantic-warning/15 px-2 py-0.5 text-[10px] font-semibold text-semantic-warning"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-semantic-warning/15 px-2 py-0.5 text-[10px] font-semibold text-semantic-warning"
                             >
                               <Star className="h-2.5 w-2.5" /> iOS
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-text-secondary">
+                        <div className="truncate text-xs text-text-secondary">
                           {TYPE_LABELS[acc.type]}
                           {acc.shortcutAlias
-                            ? ` · Alias: "${acc.shortcutAlias}"`
+                            ? ` · "${acc.shortcutAlias}"`
                             : ""}
                         </div>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <div className="text-[11px] text-text-secondary">
                         {isCard ? "Deuda total" : "Saldo"}
                       </div>
@@ -227,7 +230,7 @@ export function AccountsClient({
                   </div>
 
                   {isCard && (
-                    <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-3 text-xs">
+                    <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-3 text-xs">
                       <div>
                         <span className="text-text-secondary">
                           Para no gen. intereses
@@ -246,12 +249,12 @@ export function AccountsClient({
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                <div className="mt-3 flex items-center gap-2">
                   {isCard && liquidAccounts.length > 0 && (
                     <button
                       type="button"
                       onClick={() => openPayModal(acc)}
-                      className="min-h-[44px] rounded-xl bg-accent-primary/15 px-3.5 text-xs font-semibold text-accent-primary hover:bg-accent-primary/25 touch-manipulation"
+                      className="min-h-[44px] flex-1 rounded-xl bg-accent-primary/15 px-3.5 text-xs font-semibold text-accent-primary hover:bg-accent-primary/25 touch-manipulation"
                     >
                       Registrar pago
                     </button>
@@ -259,7 +262,9 @@ export function AccountsClient({
                   <button
                     type="button"
                     onClick={() => openEditForm(acc)}
-                    className="min-h-[44px] rounded-xl bg-surface-2 px-3.5 text-xs font-medium text-text-primary hover:bg-white/10 touch-manipulation"
+                    className={`min-h-[44px] rounded-xl bg-surface-2 px-3.5 text-xs font-medium text-text-primary hover:bg-white/10 touch-manipulation ${
+                      isCard && liquidAccounts.length > 0 ? "" : "flex-1"
+                    }`}
                   >
                     Editar
                   </button>
@@ -271,7 +276,7 @@ export function AccountsClient({
                         toggleArchiveAccountAction(acc.id, true)
                       )
                     }
-                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-text-secondary hover:text-text-primary touch-manipulation"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-text-secondary hover:text-text-primary touch-manipulation"
                     title="Archivar cuenta"
                   >
                     <Archive className="h-4 w-4" />
